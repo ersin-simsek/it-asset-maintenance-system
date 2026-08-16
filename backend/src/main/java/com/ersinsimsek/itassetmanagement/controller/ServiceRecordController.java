@@ -1,6 +1,7 @@
 package com.ersinsimsek.itassetmanagement.controller;
 
 import com.ersinsimsek.itassetmanagement.dto.CreateServiceRecordRequest;
+import com.ersinsimsek.itassetmanagement.dto.ReopenServiceRecordRequest;
 import com.ersinsimsek.itassetmanagement.dto.ReturnDeviceRequest;
 import com.ersinsimsek.itassetmanagement.dto.UpdateServiceRecordRequest;
 import com.ersinsimsek.itassetmanagement.entity.Handover;
@@ -68,5 +69,13 @@ public class ServiceRecordController {
             @Valid @RequestBody ReturnDeviceRequest request
     ) {
         return maintenanceService.returnDevice(id, request);
+    }
+
+    @PostMapping("/{id}/reopen")
+    public ServiceRecord reopenServiceRecord(
+            @PathVariable Long id,
+            @Valid @RequestBody ReopenServiceRecordRequest request
+    ) {
+        return maintenanceService.reopenServiceRecord(id, request);
     }
 }

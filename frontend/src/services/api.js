@@ -1,20 +1,20 @@
 const API_BASE_URL = "/api";
 
-async function request(path, options = {}) {
-    const response = await fetch(`${API_BASE_URL}${path}`, {
-        ...options,
+async function request(endpoint, options = {}) {
+    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
         headers: {
             "Content-Type": "application/json",
             ...options.headers,
         },
+        ...options,
     });
 
     if (!response.ok) {
-        const errorBody = await response.json().catch(() => null);
+        const errorData = await response.json().catch(() => ({
+            message: "An unexpected error occurred.",
+        }));
 
-        throw new Error(
-            errorBody?.message || `Request failed with status ${response.status}`,
-        );
+        throw new Error(errorData.message || "Request failed.");
     }
 
     if (response.status === 204) {
@@ -24,17 +24,78 @@ async function request(path, options = {}) {
     return response.json();
 }
 
+// DEVICE API
+
 export function getDevices() {
     return request("/devices");
 }
 
-export function createDevice(device) {
+export function getDeviceById(id) {
+    return request(`/devices/${id}`);
+}
+
+export function createDevice(deviceData) {
     return request("/devices", {
         method: "POST",
-        body: JSON.stringify(device),
+        body: JSON.stringify(deviceData),
     });
 }
 
+export function updateDevice(id, deviceData) {
+    return request(`/devices/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(deviceData),
+    });
+}
+
+export function deleteDevice(id) {
+    return request(`/devices/${id}`, {
+        method: "DELETE",
+    });
+}
+
+// SERVICE RECORD API
+
 export function getServiceRecords() {
     return request("/service-records");
+}
+
+export function getServiceRecordById(id) {
+    return request(`/service-records/${id}`);
+}
+
+export function getServiceRecordsByDeviceId(deviceId) {
+    return request(`/service-records/device/${deviceId}`);
+}
+
+export function createServiceRecord(serviceRecordData) {
+    return request("/service-records", {
+        method: "POST",
+        body: JSON.stringify(serviceRecordData),
+    });
+}
+
+export function updateServiceRecord(id, serviceRecordData) {
+    return request(`/service-records/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(serviceRecordData),
+    });
+}
+
+export function getServiceRecordHandover(id) {
+    return request(`/service-records/${id}/handover`);
+}
+
+export function returnDevice(id, returnData) {
+    return request(`/service-records/${id}/return`, {
+        method: "POST",
+        body: JSON.stringify(returnData),
+    });
+}
+
+export function reopenServiceRecord(id, reopenData) {
+    return request(`/service-records/${id}/reopen`, {
+        method: "POST",
+        body: JSON.stringify(reopenData),
+    });
 }
