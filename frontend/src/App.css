@@ -684,3 +684,63 @@ td strong {
     grid-column: auto;
   }
 }
+.status-badge.received,
+.status-badge.waiting {
+  color: #6d5522;
+  background: #f8efda;
+}
+
+.status-badge.in_progress {
+  color: #2457a5;
+  background: #e6effd;
+}
+
+.status-badge.waiting_for_part {
+  color: #9b541c;
+  background: #ffeddd;
+}
+
+.status-badge.completed {
+  color: #176b4e;
+  background: #e4f5ed;
+}
+
+.status-badge.returned {
+  color: #566171;
+  background: #e9ecf0;
+}
+
+.priority-badge {
+  display: inline-flex;
+  padding: 5px 8px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.priority-badge.low {
+  color: #526173;
+  background: #edf0f3;
+}
+
+.priority-badge.medium {
+  color: #275b9d;
+  background: #e6effb;
+}
+
+.priority-badge.high {
+  color: #a65d1d;
+  background: #ffeddb;
+}
+
+.priority-badge.critical {
+  color: #a93636;
+  background: #fbe6e6;
+}
+
+.problem-cell {
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

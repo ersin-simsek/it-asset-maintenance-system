@@ -190,4 +190,7 @@ public class MaintenanceService {
             );
         }
     }
+    public List<ServiceRecord> getAllServiceRecords() {
+        return serviceRecordRepository.findAllByOrderByOpenedAtDesc();
+    }
 }

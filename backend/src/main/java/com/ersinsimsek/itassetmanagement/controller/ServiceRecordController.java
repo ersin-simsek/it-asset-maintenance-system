@@ -24,6 +24,11 @@ public class ServiceRecordController {
         this.maintenanceService = maintenanceService;
     }
 
+    @GetMapping
+    public List<ServiceRecord> getAllServiceRecords() {
+        return maintenanceService.getAllServiceRecords();
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ServiceRecord receiveDevice(

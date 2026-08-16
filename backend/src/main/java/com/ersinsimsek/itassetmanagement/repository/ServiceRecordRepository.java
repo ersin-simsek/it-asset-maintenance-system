@@ -8,5 +8,7 @@ import java.util.List;
 public interface ServiceRecordRepository
         extends JpaRepository<ServiceRecord, Long> {
 
+    List<ServiceRecord> findAllByOrderByOpenedAtDesc();
+
     List<ServiceRecord> findByDeviceIdOrderByOpenedAtDesc(Long deviceId);
 }

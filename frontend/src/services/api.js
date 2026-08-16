@@ -34,3 +34,7 @@ export function createDevice(device) {
         body: JSON.stringify(device),
     });
 }
+
+export function getServiceRecords() {
+    return request("/service-records");
+}
