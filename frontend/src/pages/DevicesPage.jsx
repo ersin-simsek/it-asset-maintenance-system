@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { Plus, Search } from "lucide-react";
+import { Eye, Plus, Search } from "lucide-react";
+import DeviceDetailModal from "../components/DeviceDetailModal";
 import DeviceFormModal from "../components/DeviceFormModal";
 import { createDevice, getDevices } from "../services/api";
 
@@ -9,6 +10,7 @@ function DevicesPage() {
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(true);
     const [showDeviceForm, setShowDeviceForm] = useState(false);
+    const [selectedDevice, setSelectedDevice] = useState(null);
 
     useEffect(() => {
         getDevices()
@@ -31,21 +33,34 @@ function DevicesPage() {
                 device.brand,
                 device.model,
                 device.department,
+                device.location,
+                device.responsiblePerson,
                 device.type,
                 device.status,
-            ].some((value) => value?.toLowerCase().includes(query)),
+            ].some((value) =>
+                String(value || "")
+                    .toLowerCase()
+                    .includes(query),
+            ),
         );
     }, [devices, search]);
 
     async function handleCreateDevice(deviceData) {
-        const createdDevice = await createDevice(deviceData);
+        try {
+            setError("");
 
-        setDevices((currentDevices) => [
-            createdDevice,
-            ...currentDevices,
-        ]);
+            const createdDevice = await createDevice(deviceData);
 
-        setShowDeviceForm(false);
+            setDevices((currentDevices) => [
+                createdDevice,
+                ...currentDevices,
+            ]);
+
+            setShowDeviceForm(false);
+        } catch (requestError) {
+            setError(requestError.message);
+            throw requestError;
+        }
     }
 
     return (
@@ -60,7 +75,10 @@ function DevicesPage() {
                 <button
                     className="primary-button"
                     type="button"
-                    onClick={() => setShowDeviceForm(true)}
+                    onClick={() => {
+                        setError("");
+                        setShowDeviceForm(true);
+                    }}
                 >
                     <Plus size={18} />
                     Add Device
@@ -90,7 +108,9 @@ function DevicesPage() {
                 {loading ? (
                     <p className="empty-state">Loading devices...</p>
                 ) : filteredDevices.length === 0 ? (
-                    <p className="empty-state">No matching devices found.</p>
+                    <p className="empty-state">
+                        No matching devices found.
+                    </p>
                 ) : (
                     <div className="table-wrapper">
                         <table>
@@ -102,6 +122,7 @@ function DevicesPage() {
                                 <th>Department</th>
                                 <th>Serial Number</th>
                                 <th>Status</th>
+                                <th>Details</th>
                             </tr>
                             </thead>
 
@@ -114,21 +135,40 @@ function DevicesPage() {
 
                                     <td>
                                         <strong>{device.brand}</strong>
+
                                         <span className="table-subtitle">
                         {device.model}
                       </span>
                                     </td>
 
-                                    <td>{device.type.replaceAll("_", " ")}</td>
-                                    <td>{device.department}</td>
+                                    <td>
+                                        {device.type
+                                            ? device.type.replaceAll("_", " ")
+                                            : "-"}
+                                    </td>
+
+                                    <td>{device.department || "-"}</td>
                                     <td>{device.serialNumber || "—"}</td>
 
                                     <td>
                       <span
-                          className={`status-badge ${device.status.toLowerCase()}`}
+                          className={`status-badge ${device.status?.toLowerCase()}`}
                       >
-                        {device.status.replaceAll("_", " ")}
+                        {device.status
+                            ? device.status.replaceAll("_", " ")
+                            : "-"}
                       </span>
+                                    </td>
+
+                                    <td>
+                                        <button
+                                            type="button"
+                                            className="table-action-button"
+                                            onClick={() => setSelectedDevice(device)}
+                                        >
+                                            <Eye size={17} />
+                                            View Details
+                                        </button>
                                     </td>
                                 </tr>
                             ))}
@@ -142,6 +182,13 @@ function DevicesPage() {
                 <DeviceFormModal
                     onClose={() => setShowDeviceForm(false)}
                     onSubmit={handleCreateDevice}
+                />
+            )}
+
+            {selectedDevice && (
+                <DeviceDetailModal
+                    device={selectedDevice}
+                    onClose={() => setSelectedDevice(null)}
                 />
             )}
         </>
