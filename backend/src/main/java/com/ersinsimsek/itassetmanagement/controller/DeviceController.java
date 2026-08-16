@@ -2,6 +2,7 @@ package com.ersinsimsek.itassetmanagement.controller;
 
 import com.ersinsimsek.itassetmanagement.entity.Device;
 import com.ersinsimsek.itassetmanagement.service.DeviceService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -29,13 +30,14 @@ public class DeviceController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Device createDevice(@RequestBody Device device) {
+    public Device createDevice(@Valid @RequestBody Device device) {
         return deviceService.createDevice(device);
     }
+
     @PutMapping("/{id}")
     public Device updateDevice(
             @PathVariable Long id,
-            @RequestBody Device device
+            @Valid @RequestBody Device device
     ) {
         return deviceService.updateDevice(id, device);
     }
@@ -44,4 +46,5 @@ public class DeviceController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteDevice(@PathVariable Long id) {
         deviceService.deleteDevice(id);
-    }}
+    }
+}
