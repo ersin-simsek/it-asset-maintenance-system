@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { Plus, Search } from "lucide-react";
-import { getDevices } from "../services/api";
+import DeviceFormModal from "../components/DeviceFormModal";
+import { createDevice, getDevices } from "../services/api";
 
 function DevicesPage() {
     const [devices, setDevices] = useState([]);
     const [search, setSearch] = useState("");
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(true);
+    const [showDeviceForm, setShowDeviceForm] = useState(false);
 
     useEffect(() => {
         getDevices()
@@ -35,6 +37,17 @@ function DevicesPage() {
         );
     }, [devices, search]);
 
+    async function handleCreateDevice(deviceData) {
+        const createdDevice = await createDevice(deviceData);
+
+        setDevices((currentDevices) => [
+            createdDevice,
+            ...currentDevices,
+        ]);
+
+        setShowDeviceForm(false);
+    }
+
     return (
         <>
             <section className="page-heading heading-with-action">
@@ -44,7 +57,11 @@ function DevicesPage() {
                     <p>Manage and monitor all registered IT assets.</p>
                 </div>
 
-                <button className="primary-button" type="button">
+                <button
+                    className="primary-button"
+                    type="button"
+                    onClick={() => setShowDeviceForm(true)}
+                >
                     <Plus size={18} />
                     Add Device
                 </button>
@@ -56,6 +73,7 @@ function DevicesPage() {
                 <div className="toolbar">
                     <div className="search-field">
                         <Search size={19} />
+
                         <input
                             type="search"
                             placeholder="Search inventory, brand, model or department"
@@ -93,13 +111,18 @@ function DevicesPage() {
                                     <td className="inventory-number">
                                         {device.inventoryNumber}
                                     </td>
+
                                     <td>
                                         <strong>{device.brand}</strong>
-                                        <span className="table-subtitle">{device.model}</span>
+                                        <span className="table-subtitle">
+                        {device.model}
+                      </span>
                                     </td>
+
                                     <td>{device.type.replaceAll("_", " ")}</td>
                                     <td>{device.department}</td>
                                     <td>{device.serialNumber || "—"}</td>
+
                                     <td>
                       <span
                           className={`status-badge ${device.status.toLowerCase()}`}
@@ -114,6 +137,13 @@ function DevicesPage() {
                     </div>
                 )}
             </section>
+
+            {showDeviceForm && (
+                <DeviceFormModal
+                    onClose={() => setShowDeviceForm(false)}
+                    onSubmit={handleCreateDevice}
+                />
+            )}
         </>
     );
 }

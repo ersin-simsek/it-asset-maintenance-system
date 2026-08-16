@@ -2,11 +2,11 @@ const API_BASE_URL = "/api";
 
 async function request(path, options = {}) {
     const response = await fetch(`${API_BASE_URL}${path}`, {
+        ...options,
         headers: {
             "Content-Type": "application/json",
             ...options.headers,
         },
-        ...options,
     });
 
     if (!response.ok) {
@@ -26,4 +26,11 @@ async function request(path, options = {}) {
 
 export function getDevices() {
     return request("/devices");
+}
+
+export function createDevice(device) {
+    return request("/devices", {
+        method: "POST",
+        body: JSON.stringify(device),
+    });
 }
