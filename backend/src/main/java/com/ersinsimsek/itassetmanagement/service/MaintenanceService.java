@@ -1,14 +1,19 @@
 package com.ersinsimsek.itassetmanagement.service;
 
 import com.ersinsimsek.itassetmanagement.dto.CreateServiceRecordRequest;
+import com.ersinsimsek.itassetmanagement.dto.ReturnDeviceRequest;
+import com.ersinsimsek.itassetmanagement.dto.UpdateServiceRecordRequest;
 import com.ersinsimsek.itassetmanagement.entity.*;
 import com.ersinsimsek.itassetmanagement.exception.DeviceNotFoundException;
+import com.ersinsimsek.itassetmanagement.exception.InvalidMaintenanceOperationException;
+import com.ersinsimsek.itassetmanagement.exception.ServiceRecordNotFoundException;
 import com.ersinsimsek.itassetmanagement.repository.DeviceRepository;
 import com.ersinsimsek.itassetmanagement.repository.HandoverRepository;
 import com.ersinsimsek.itassetmanagement.repository.ServiceRecordRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -39,7 +44,6 @@ public class MaintenanceService {
                 );
 
         device.setStatus(DeviceStatus.UNDER_MAINTENANCE);
-        deviceRepository.save(device);
 
         ServiceRecord serviceRecord = new ServiceRecord();
         serviceRecord.setDevice(device);
@@ -69,6 +73,13 @@ public class MaintenanceService {
         return savedServiceRecord;
     }
 
+    public ServiceRecord getServiceRecordById(Long id) {
+        return serviceRecordRepository.findById(id)
+                .orElseThrow(() ->
+                        new ServiceRecordNotFoundException(id)
+                );
+    }
+
     public List<ServiceRecord> getDeviceHistory(Long deviceId) {
         if (!deviceRepository.existsById(deviceId)) {
             throw new DeviceNotFoundException(deviceId);
@@ -76,5 +87,107 @@ public class MaintenanceService {
 
         return serviceRecordRepository
                 .findByDeviceIdOrderByOpenedAtDesc(deviceId);
+    }
+
+    public Handover getHandover(Long serviceRecordId) {
+        getServiceRecordById(serviceRecordId);
+
+        return handoverRepository
+                .findByServiceRecordId(serviceRecordId)
+                .orElseThrow(() ->
+                        new InvalidMaintenanceOperationException(
+                                "Handover record not found for service: "
+                                        + serviceRecordId
+                        )
+                );
+    }
+
+    @Transactional
+    public ServiceRecord updateServiceRecord(
+            Long id,
+            UpdateServiceRecordRequest request
+    ) {
+        ServiceRecord serviceRecord = getServiceRecordById(id);
+
+        if (serviceRecord.getStatus() == MaintenanceStatus.RETURNED) {
+            throw new InvalidMaintenanceOperationException(
+                    "Returned service record cannot be updated"
+            );
+        }
+
+        if (request.status() == MaintenanceStatus.RETURNED) {
+            throw new InvalidMaintenanceOperationException(
+                    "Use the return endpoint to return a device"
+            );
+        }
+
+        if (serviceRecord.getStatus() == MaintenanceStatus.COMPLETED
+                && request.status() != MaintenanceStatus.COMPLETED) {
+            throw new InvalidMaintenanceOperationException(
+                    "Completed service record cannot be moved backwards"
+            );
+        }
+
+        serviceRecord.setDiagnosis(request.diagnosis());
+        serviceRecord.setActionTaken(request.actionTaken());
+        serviceRecord.setTechnicianName(request.technicianName());
+        serviceRecord.setStatus(request.status());
+        serviceRecord.setNotes(request.notes());
+
+        if (request.status() == MaintenanceStatus.COMPLETED) {
+            validateCompletion(serviceRecord);
+
+            serviceRecord.setCompletedAt(LocalDateTime.now());
+            serviceRecord.getDevice().setStatus(DeviceStatus.REPAIRED);
+        } else {
+            serviceRecord.getDevice()
+                    .setStatus(DeviceStatus.UNDER_MAINTENANCE);
+        }
+
+        return serviceRecordRepository.save(serviceRecord);
+    }
+
+    @Transactional
+    public Handover returnDevice(
+            Long serviceRecordId,
+            ReturnDeviceRequest request
+    ) {
+        ServiceRecord serviceRecord =
+                getServiceRecordById(serviceRecordId);
+
+        if (serviceRecord.getStatus() != MaintenanceStatus.COMPLETED) {
+            throw new InvalidMaintenanceOperationException(
+                    "Only completed service records can be returned"
+            );
+        }
+
+        Handover handover = getHandover(serviceRecordId);
+
+        handover.setReturnedTo(request.returnedTo());
+        handover.setReturnNotes(request.returnNotes());
+        handover.setReturnDate(LocalDateTime.now());
+
+        serviceRecord.setStatus(MaintenanceStatus.RETURNED);
+        serviceRecord.getDevice().setStatus(DeviceStatus.ACTIVE);
+
+        serviceRecordRepository.save(serviceRecord);
+
+        return handoverRepository.save(handover);
+    }
+
+    private void validateCompletion(ServiceRecord serviceRecord) {
+        if (serviceRecord.getDiagnosis() == null
+                || serviceRecord.getDiagnosis().isBlank()) {
+            throw new InvalidMaintenanceOperationException(
+                    "Diagnosis is required to complete a repair"
+            );
+        }
+
+        if (serviceRecord.getActionTaken() == null
+                || serviceRecord.getActionTaken().isBlank()) {
+            throw new InvalidMaintenanceOperationException(
+                    "Action taken is required to complete a repair"
+            );
+        }
     }
 }

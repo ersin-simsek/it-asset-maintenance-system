@@ -24,10 +24,32 @@ public class GlobalExceptionHandler {
         );
     }
 
+    @ExceptionHandler(ServiceRecordNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public Map<String, Object> handleServiceRecordNotFound(
+            ServiceRecordNotFoundException exception
+    ) {
+        return createErrorResponse(
+                HttpStatus.NOT_FOUND,
+                exception.getMessage()
+        );
+    }
+
     @ExceptionHandler(DeviceAlreadyExistsException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
     public Map<String, Object> handleDeviceAlreadyExists(
             DeviceAlreadyExistsException exception
+    ) {
+        return createErrorResponse(
+                HttpStatus.CONFLICT,
+                exception.getMessage()
+        );
+    }
+
+    @ExceptionHandler(InvalidMaintenanceOperationException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public Map<String, Object> handleInvalidMaintenanceOperation(
+            InvalidMaintenanceOperationException exception
     ) {
         return createErrorResponse(
                 HttpStatus.CONFLICT,
