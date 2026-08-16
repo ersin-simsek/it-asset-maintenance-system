@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { LoaderCircle, X } from "lucide-react";
 
-const initialForm = {
+const emptyForm = {
     inventoryNumber: "",
     serialNumber: "",
     type: "DESKTOP_PC",
@@ -15,10 +15,39 @@ const initialForm = {
     notes: "",
 };
 
-function DeviceFormModal({ onClose, onSubmit }) {
-    const [form, setForm] = useState(initialForm);
+function createInitialForm(device) {
+    if (!device) {
+        return emptyForm;
+    }
+
+    return {
+        inventoryNumber: device.inventoryNumber || "",
+        serialNumber: device.serialNumber || "",
+        type: device.type || "DESKTOP_PC",
+        status: device.status || "ACTIVE",
+        brand: device.brand || "",
+        model: device.model || "",
+        department: device.department || "",
+        location: device.location || "",
+        responsiblePerson: device.responsiblePerson || "",
+        purchaseDate: device.purchaseDate || "",
+        notes: device.notes || "",
+    };
+}
+
+function DeviceFormModal({
+                             device = null,
+                             onClose,
+                             onSubmit,
+                         }) {
+    const [form, setForm] = useState(() =>
+        createInitialForm(device),
+    );
+
     const [error, setError] = useState("");
     const [submitting, setSubmitting] = useState(false);
+
+    const isEditing = Boolean(device);
 
     function handleChange(event) {
         const { name, value } = event.target;
@@ -57,8 +86,13 @@ function DeviceFormModal({ onClose, onSubmit }) {
             <section className="modal">
                 <header className="modal-header">
                     <div>
-                        <p className="eyebrow">NEW ASSET</p>
-                        <h2>Add Device</h2>
+                        <p className="eyebrow">
+                            {isEditing ? "EDIT ASSET" : "NEW ASSET"}
+                        </p>
+
+                        <h2>
+                            {isEditing ? "Edit Device" : "Add Device"}
+                        </h2>
                     </div>
 
                     <button
@@ -66,6 +100,7 @@ function DeviceFormModal({ onClose, onSubmit }) {
                         type="button"
                         onClick={onClose}
                         aria-label="Close"
+                        disabled={submitting}
                     >
                         <X size={20} />
                     </button>
@@ -73,7 +108,9 @@ function DeviceFormModal({ onClose, onSubmit }) {
 
                 <form onSubmit={handleSubmit}>
                     <div className="modal-body">
-                        {error && <div className="alert error">{error}</div>}
+                        {error && (
+                            <div className="alert error">{error}</div>
+                        )}
 
                         <div className="form-grid">
                             <label>
@@ -104,11 +141,18 @@ function DeviceFormModal({ onClose, onSubmit }) {
                                     value={form.type}
                                     onChange={handleChange}
                                 >
-                                    <option value="DESKTOP_PC">Desktop PC</option>
+                                    <option value="DESKTOP_PC">
+                                        Desktop PC
+                                    </option>
+
                                     <option value="LAPTOP">Laptop</option>
                                     <option value="MONITOR">Monitor</option>
                                     <option value="PRINTER">Printer</option>
-                                    <option value="NETWORK_DEVICE">Network Device</option>
+
+                                    <option value="NETWORK_DEVICE">
+                                        Network Device
+                                    </option>
+
                                     <option value="SERVER">Server</option>
                                     <option value="OTHER">Other</option>
                                 </select>
@@ -120,15 +164,27 @@ function DeviceFormModal({ onClose, onSubmit }) {
                                     name="status"
                                     value={form.status}
                                     onChange={handleChange}
+                                    disabled={isEditing}
                                 >
                                     <option value="ACTIVE">Active</option>
                                     <option value="FAULTY">Faulty</option>
+
                                     <option value="UNDER_MAINTENANCE">
                                         Under Maintenance
                                     </option>
+
                                     <option value="REPAIRED">Repaired</option>
-                                    <option value="OUT_OF_SERVICE">Out of Service</option>
+
+                                    <option value="OUT_OF_SERVICE">
+                                        Out of Service
+                                    </option>
                                 </select>
+
+                                {isEditing && (
+                                    <span className="field-help">
+                    Status is controlled by the maintenance workflow.
+                  </span>
+                                )}
                             </label>
 
                             <label>
@@ -212,6 +268,7 @@ function DeviceFormModal({ onClose, onSubmit }) {
                             className="secondary-button"
                             type="button"
                             onClick={onClose}
+                            disabled={submitting}
                         >
                             Cancel
                         </button>
@@ -224,7 +281,12 @@ function DeviceFormModal({ onClose, onSubmit }) {
                             {submitting && (
                                 <LoaderCircle className="spin" size={17} />
                             )}
-                            {submitting ? "Saving..." : "Save Device"}
+
+                            {submitting
+                                ? "Saving..."
+                                : isEditing
+                                    ? "Update Device"
+                                    : "Save Device"}
                         </button>
                     </footer>
                 </form>

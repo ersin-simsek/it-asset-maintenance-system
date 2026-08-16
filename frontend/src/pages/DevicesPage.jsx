@@ -1,8 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import { Eye, Plus, Search } from "lucide-react";
+import { Eye, Pencil, Plus, Search } from "lucide-react";
 import DeviceDetailModal from "../components/DeviceDetailModal";
 import DeviceFormModal from "../components/DeviceFormModal";
-import { createDevice, getDevices } from "../services/api";
+import {
+    createDevice,
+    getDevices,
+    updateDevice,
+} from "../services/api";
 
 function DevicesPage() {
     const [devices, setDevices] = useState([]);
@@ -11,6 +15,7 @@ function DevicesPage() {
     const [loading, setLoading] = useState(true);
     const [showDeviceForm, setShowDeviceForm] = useState(false);
     const [selectedDevice, setSelectedDevice] = useState(null);
+    const [editingDevice, setEditingDevice] = useState(null);
 
     useEffect(() => {
         getDevices()
@@ -45,18 +50,50 @@ function DevicesPage() {
         );
     }, [devices, search]);
 
-    async function handleCreateDevice(deviceData) {
+    function openCreateForm() {
+        setError("");
+        setEditingDevice(null);
+        setShowDeviceForm(true);
+    }
+
+    function openEditForm(device) {
+        setError("");
+        setEditingDevice(device);
+        setShowDeviceForm(true);
+    }
+
+    function closeDeviceForm() {
+        setShowDeviceForm(false);
+        setEditingDevice(null);
+    }
+
+    async function handleSaveDevice(deviceData) {
         try {
             setError("");
 
-            const createdDevice = await createDevice(deviceData);
+            if (editingDevice) {
+                const updatedDevice = await updateDevice(
+                    editingDevice.id,
+                    deviceData,
+                );
 
-            setDevices((currentDevices) => [
-                createdDevice,
-                ...currentDevices,
-            ]);
+                setDevices((currentDevices) =>
+                    currentDevices.map((device) =>
+                        device.id === updatedDevice.id
+                            ? updatedDevice
+                            : device,
+                    ),
+                );
+            } else {
+                const createdDevice = await createDevice(deviceData);
 
-            setShowDeviceForm(false);
+                setDevices((currentDevices) => [
+                    createdDevice,
+                    ...currentDevices,
+                ]);
+            }
+
+            closeDeviceForm();
         } catch (requestError) {
             setError(requestError.message);
             throw requestError;
@@ -75,10 +112,7 @@ function DevicesPage() {
                 <button
                     className="primary-button"
                     type="button"
-                    onClick={() => {
-                        setError("");
-                        setShowDeviceForm(true);
-                    }}
+                    onClick={openCreateForm}
                 >
                     <Plus size={18} />
                     Add Device
@@ -122,7 +156,7 @@ function DevicesPage() {
                                 <th>Department</th>
                                 <th>Serial Number</th>
                                 <th>Status</th>
-                                <th>Details</th>
+                                <th>Actions</th>
                             </tr>
                             </thead>
 
@@ -161,14 +195,25 @@ function DevicesPage() {
                                     </td>
 
                                     <td>
-                                        <button
-                                            type="button"
-                                            className="table-action-button"
-                                            onClick={() => setSelectedDevice(device)}
-                                        >
-                                            <Eye size={17} />
-                                            View Details
-                                        </button>
+                                        <div className="table-actions">
+                                            <button
+                                                type="button"
+                                                className="table-action-button"
+                                                onClick={() => setSelectedDevice(device)}
+                                            >
+                                                <Eye size={17} />
+                                                View
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                className="table-action-button"
+                                                onClick={() => openEditForm(device)}
+                                            >
+                                                <Pencil size={16} />
+                                                Edit
+                                            </button>
+                                        </div>
                                     </td>
                                 </tr>
                             ))}
@@ -180,8 +225,10 @@ function DevicesPage() {
 
             {showDeviceForm && (
                 <DeviceFormModal
-                    onClose={() => setShowDeviceForm(false)}
-                    onSubmit={handleCreateDevice}
+                    key={editingDevice ? editingDevice.id : "new-device"}
+                    device={editingDevice}
+                    onClose={closeDeviceForm}
+                    onSubmit={handleSaveDevice}
                 />
             )}
 
