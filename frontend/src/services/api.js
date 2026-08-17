@@ -14,7 +14,15 @@ async function request(endpoint, options = {}) {
             message: "An unexpected error occurred.",
         }));
 
-        throw new Error(errorData.message || "Request failed.");
+        const firstFieldError = errorData.fieldErrors
+            ? Object.values(errorData.fieldErrors)[0]
+            : null;
+
+        throw new Error(
+            firstFieldError ||
+            errorData.message ||
+            "Request failed.",
+        );
     }
 
     if (response.status === 204) {

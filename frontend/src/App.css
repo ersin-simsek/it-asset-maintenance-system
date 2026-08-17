@@ -1645,3 +1645,31 @@ td strong {
     justify-content: center;
   }
 }
+/* Form validation */
+
+.form-grid input.input-error,
+.form-grid select.input-error,
+.form-grid textarea.input-error {
+  border-color: #dc5b5b;
+  background: #fffafa;
+}
+
+.form-grid input.input-error:focus,
+.form-grid select.input-error:focus,
+.form-grid textarea.input-error:focus {
+  border-color: #dc5b5b;
+  box-shadow: 0 0 0 3px rgb(220 91 91 / 10%);
+}
+
+.field-error-message {
+  color: #b42318;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.field-help {
+  color: #7b8695;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+}

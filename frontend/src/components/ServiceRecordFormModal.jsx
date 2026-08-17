@@ -1,6 +1,16 @@
 import { useState } from "react";
 import { LoaderCircle, X } from "lucide-react";
 
+function requiredFieldError(value, fieldName) {
+    return value.trim() ? "" : `${fieldName} is required.`;
+}
+
+function optionalText(value) {
+    const trimmedValue = value.trim();
+
+    return trimmedValue || null;
+}
+
 function ServiceRecordFormModal({ devices, onClose, onSubmit }) {
     const [form, setForm] = useState({
         deviceId: devices[0]?.id?.toString() || "",
@@ -15,46 +25,104 @@ function ServiceRecordFormModal({ devices, onClose, onSubmit }) {
         handoverNotes: "",
     });
 
+    const [fieldErrors, setFieldErrors] = useState({});
     const [error, setError] = useState("");
     const [submitting, setSubmitting] = useState(false);
 
     function handleChange(event) {
         const { name, value } = event.target;
 
-        setForm((currentForm) => ({
-            ...currentForm,
-            [name]: value,
-        }));
-
         if (name === "deviceId") {
             const selectedDevice = devices.find(
                 (device) => device.id === Number(value),
             );
 
-            if (selectedDevice) {
-                setForm((currentForm) => ({
-                    ...currentForm,
-                    deviceId: value,
-                    department: selectedDevice.department,
-                }));
-            }
+            setForm((currentForm) => ({
+                ...currentForm,
+                deviceId: value,
+                department:
+                    selectedDevice?.department ||
+                    currentForm.department,
+            }));
+        } else {
+            setForm((currentForm) => ({
+                ...currentForm,
+                [name]: value,
+            }));
         }
+
+        setFieldErrors((currentErrors) => ({
+            ...currentErrors,
+            [name]: "",
+        }));
+    }
+
+    function validateForm() {
+        const validationErrors = {
+            deviceId: form.deviceId
+                ? ""
+                : "Device is required.",
+            reportedProblem: requiredFieldError(
+                form.reportedProblem,
+                "Reported problem",
+            ),
+            deliveredByFirstName: requiredFieldError(
+                form.deliveredByFirstName,
+                "First name",
+            ),
+            deliveredByLastName: requiredFieldError(
+                form.deliveredByLastName,
+                "Last name",
+            ),
+            phoneNumber: requiredFieldError(
+                form.phoneNumber,
+                "Phone number",
+            ),
+            department: requiredFieldError(
+                form.department,
+                "Department",
+            ),
+        };
+
+        const activeErrors = Object.fromEntries(
+            Object.entries(validationErrors).filter(
+                ([, message]) => message,
+            ),
+        );
+
+        setFieldErrors(activeErrors);
+
+        return Object.keys(activeErrors).length === 0;
     }
 
     async function handleSubmit(event) {
         event.preventDefault();
         setError("");
-        setSubmitting(true);
+
+        if (!validateForm()) {
+            setError("Please correct the highlighted fields.");
+            return;
+        }
 
         const payload = {
-            ...form,
             deviceId: Number(form.deviceId),
-            technicianName: form.technicianName || null,
-            serviceNotes: form.serviceNotes || null,
-            handoverNotes: form.handoverNotes || null,
+            reportedProblem: form.reportedProblem.trim(),
+            priority: form.priority,
+            technicianName: optionalText(
+                form.technicianName,
+            ),
+            serviceNotes: optionalText(form.serviceNotes),
+            deliveredByFirstName:
+                form.deliveredByFirstName.trim(),
+            deliveredByLastName:
+                form.deliveredByLastName.trim(),
+            phoneNumber: form.phoneNumber.trim(),
+            department: form.department.trim(),
+            handoverNotes: optionalText(form.handoverNotes),
         };
 
         try {
+            setSubmitting(true);
             await onSubmit(payload);
         } catch (submitError) {
             setError(submitError.message);
@@ -77,14 +145,17 @@ function ServiceRecordFormModal({ devices, onClose, onSubmit }) {
                         type="button"
                         onClick={onClose}
                         aria-label="Close"
+                        disabled={submitting}
                     >
                         <X size={20} />
                     </button>
                 </header>
 
-                <form onSubmit={handleSubmit}>
+                <form onSubmit={handleSubmit} noValidate>
                     <div className="modal-body">
-                        {error && <div className="alert error">{error}</div>}
+                        {error && (
+                            <div className="alert error">{error}</div>
+                        )}
 
                         <div className="form-section">
                             <h3>Service Information</h3>
@@ -93,30 +164,65 @@ function ServiceRecordFormModal({ devices, onClose, onSubmit }) {
                                 <label className="full-width">
                                     Device *
                                     <select
+                                        className={
+                                            fieldErrors.deviceId
+                                                ? "input-error"
+                                                : ""
+                                        }
                                         name="deviceId"
                                         value={form.deviceId}
                                         onChange={handleChange}
-                                        required
+                                        disabled={devices.length === 0}
                                     >
+                                        {devices.length === 0 && (
+                                            <option value="">
+                                                No devices available
+                                            </option>
+                                        )}
+
                                         {devices.map((device) => (
-                                            <option key={device.id} value={device.id}>
-                                                {device.inventoryNumber} — {device.brand}{" "}
-                                                {device.model}
+                                            <option
+                                                key={device.id}
+                                                value={device.id}
+                                            >
+                                                {device.inventoryNumber} —{" "}
+                                                {device.brand} {device.model}
                                             </option>
                                         ))}
                                     </select>
+
+                                    {fieldErrors.deviceId && (
+                                        <span className="field-error-message">
+                                            {fieldErrors.deviceId}
+                                        </span>
+                                    )}
                                 </label>
 
                                 <label className="full-width">
                                     Reported Problem *
                                     <textarea
+                                        className={
+                                            fieldErrors.reportedProblem
+                                                ? "input-error"
+                                                : ""
+                                        }
                                         name="reportedProblem"
                                         value={form.reportedProblem}
                                         onChange={handleChange}
                                         rows="3"
                                         placeholder="Describe the reported fault"
-                                        required
+                                        maxLength="2000"
                                     />
+
+                                    <span className="character-counter">
+                                        {form.reportedProblem.length}/2000
+                                    </span>
+
+                                    {fieldErrors.reportedProblem && (
+                                        <span className="field-error-message">
+                                            {fieldErrors.reportedProblem}
+                                        </span>
+                                    )}
                                 </label>
 
                                 <label>
@@ -129,7 +235,9 @@ function ServiceRecordFormModal({ devices, onClose, onSubmit }) {
                                         <option value="LOW">Low</option>
                                         <option value="MEDIUM">Medium</option>
                                         <option value="HIGH">High</option>
-                                        <option value="CRITICAL">Critical</option>
+                                        <option value="CRITICAL">
+                                            Critical
+                                        </option>
                                     </select>
                                 </label>
 
@@ -140,6 +248,7 @@ function ServiceRecordFormModal({ devices, onClose, onSubmit }) {
                                         value={form.technicianName}
                                         onChange={handleChange}
                                         placeholder="Assigned technician"
+                                        maxLength="150"
                                     />
                                 </label>
 
@@ -151,7 +260,12 @@ function ServiceRecordFormModal({ devices, onClose, onSubmit }) {
                                         onChange={handleChange}
                                         rows="2"
                                         placeholder="Initial technical notes"
+                                        maxLength="3000"
                                     />
+
+                                    <span className="character-counter">
+                                        {form.serviceNotes.length}/3000
+                                    </span>
                                 </label>
                             </div>
                         </div>
@@ -163,42 +277,91 @@ function ServiceRecordFormModal({ devices, onClose, onSubmit }) {
                                 <label>
                                     First Name *
                                     <input
+                                        className={
+                                            fieldErrors.deliveredByFirstName
+                                                ? "input-error"
+                                                : ""
+                                        }
                                         name="deliveredByFirstName"
                                         value={form.deliveredByFirstName}
                                         onChange={handleChange}
-                                        required
+                                        maxLength="100"
                                     />
+
+                                    {fieldErrors.deliveredByFirstName && (
+                                        <span className="field-error-message">
+                                            {
+                                                fieldErrors.deliveredByFirstName
+                                            }
+                                        </span>
+                                    )}
                                 </label>
 
                                 <label>
                                     Last Name *
                                     <input
+                                        className={
+                                            fieldErrors.deliveredByLastName
+                                                ? "input-error"
+                                                : ""
+                                        }
                                         name="deliveredByLastName"
                                         value={form.deliveredByLastName}
                                         onChange={handleChange}
-                                        required
+                                        maxLength="100"
                                     />
+
+                                    {fieldErrors.deliveredByLastName && (
+                                        <span className="field-error-message">
+                                            {
+                                                fieldErrors.deliveredByLastName
+                                            }
+                                        </span>
+                                    )}
                                 </label>
 
                                 <label>
                                     Phone Number *
                                     <input
+                                        className={
+                                            fieldErrors.phoneNumber
+                                                ? "input-error"
+                                                : ""
+                                        }
                                         name="phoneNumber"
+                                        type="tel"
                                         value={form.phoneNumber}
                                         onChange={handleChange}
                                         placeholder="+90 555 000 00 00"
-                                        required
+                                        maxLength="30"
                                     />
+
+                                    {fieldErrors.phoneNumber && (
+                                        <span className="field-error-message">
+                                            {fieldErrors.phoneNumber}
+                                        </span>
+                                    )}
                                 </label>
 
                                 <label>
                                     Department *
                                     <input
+                                        className={
+                                            fieldErrors.department
+                                                ? "input-error"
+                                                : ""
+                                        }
                                         name="department"
                                         value={form.department}
                                         onChange={handleChange}
-                                        required
+                                        maxLength="150"
                                     />
+
+                                    {fieldErrors.department && (
+                                        <span className="field-error-message">
+                                            {fieldErrors.department}
+                                        </span>
+                                    )}
                                 </label>
 
                                 <label className="full-width">
@@ -209,7 +372,12 @@ function ServiceRecordFormModal({ devices, onClose, onSubmit }) {
                                         onChange={handleChange}
                                         rows="2"
                                         placeholder="Accessories or physical condition"
+                                        maxLength="2000"
                                     />
+
+                                    <span className="character-counter">
+                                        {form.handoverNotes.length}/2000
+                                    </span>
                                 </label>
                             </div>
                         </div>
@@ -220,6 +388,7 @@ function ServiceRecordFormModal({ devices, onClose, onSubmit }) {
                             className="secondary-button"
                             type="button"
                             onClick={onClose}
+                            disabled={submitting}
                         >
                             Cancel
                         </button>
@@ -227,12 +396,20 @@ function ServiceRecordFormModal({ devices, onClose, onSubmit }) {
                         <button
                             className="primary-button"
                             type="submit"
-                            disabled={submitting || devices.length === 0}
+                            disabled={
+                                submitting || devices.length === 0
+                            }
                         >
                             {submitting && (
-                                <LoaderCircle className="spin" size={17} />
+                                <LoaderCircle
+                                    className="spin"
+                                    size={17}
+                                />
                             )}
-                            {submitting ? "Creating..." : "Create Service Record"}
+
+                            {submitting
+                                ? "Creating..."
+                                : "Create Service Record"}
                         </button>
                     </footer>
                 </form>

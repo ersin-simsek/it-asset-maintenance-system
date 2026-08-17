@@ -35,6 +35,16 @@ function createInitialForm(device) {
     };
 }
 
+function requiredFieldError(value, fieldName) {
+    return value.trim() ? "" : `${fieldName} is required.`;
+}
+
+function optionalText(value) {
+    const trimmedValue = value.trim();
+
+    return trimmedValue || null;
+}
+
 function DeviceFormModal({
                              device = null,
                              onClose,
@@ -43,7 +53,7 @@ function DeviceFormModal({
     const [form, setForm] = useState(() =>
         createInitialForm(device),
     );
-
+    const [fieldErrors, setFieldErrors] = useState({});
     const [error, setError] = useState("");
     const [submitting, setSubmitting] = useState(false);
 
@@ -56,23 +66,65 @@ function DeviceFormModal({
             ...currentForm,
             [name]: value,
         }));
+
+        setFieldErrors((currentErrors) => ({
+            ...currentErrors,
+            [name]: "",
+        }));
+    }
+
+    function validateForm() {
+        const validationErrors = {
+            inventoryNumber: requiredFieldError(
+                form.inventoryNumber,
+                "Inventory number",
+            ),
+            brand: requiredFieldError(form.brand, "Brand"),
+            model: requiredFieldError(form.model, "Model"),
+            department: requiredFieldError(
+                form.department,
+                "Department",
+            ),
+        };
+
+        const activeErrors = Object.fromEntries(
+            Object.entries(validationErrors).filter(
+                ([, message]) => message,
+            ),
+        );
+
+        setFieldErrors(activeErrors);
+
+        return Object.keys(activeErrors).length === 0;
     }
 
     async function handleSubmit(event) {
         event.preventDefault();
         setError("");
-        setSubmitting(true);
+
+        if (!validateForm()) {
+            setError("Please correct the highlighted fields.");
+            return;
+        }
 
         const payload = {
-            ...form,
-            serialNumber: form.serialNumber || null,
-            location: form.location || null,
-            responsiblePerson: form.responsiblePerson || null,
+            inventoryNumber: form.inventoryNumber.trim(),
+            serialNumber: optionalText(form.serialNumber),
+            type: form.type,
+            status: form.status,
+            brand: form.brand.trim(),
+            model: form.model.trim(),
+            department: form.department.trim(),
+            location: optionalText(form.location),
+            responsiblePerson: optionalText(
+                form.responsiblePerson,
+            ),
             purchaseDate: form.purchaseDate || null,
-            notes: form.notes || null,
+            notes: optionalText(form.notes),
         };
 
         try {
+            setSubmitting(true);
             await onSubmit(payload);
         } catch (submitError) {
             setError(submitError.message);
@@ -106,7 +158,7 @@ function DeviceFormModal({
                     </button>
                 </header>
 
-                <form onSubmit={handleSubmit}>
+                <form onSubmit={handleSubmit} noValidate>
                     <div className="modal-body">
                         {error && (
                             <div className="alert error">{error}</div>
@@ -116,12 +168,23 @@ function DeviceFormModal({
                             <label>
                                 Inventory Number *
                                 <input
+                                    className={
+                                        fieldErrors.inventoryNumber
+                                            ? "input-error"
+                                            : ""
+                                    }
                                     name="inventoryNumber"
                                     value={form.inventoryNumber}
                                     onChange={handleChange}
                                     placeholder="e.g. PC-2041"
-                                    required
+                                    maxLength="50"
                                 />
+
+                                {fieldErrors.inventoryNumber && (
+                                    <span className="field-error-message">
+                                        {fieldErrors.inventoryNumber}
+                                    </span>
+                                )}
                             </label>
 
                             <label>
@@ -131,6 +194,7 @@ function DeviceFormModal({
                                     value={form.serialNumber}
                                     onChange={handleChange}
                                     placeholder="Manufacturer serial number"
+                                    maxLength="100"
                                 />
                             </label>
 
@@ -144,15 +208,12 @@ function DeviceFormModal({
                                     <option value="DESKTOP_PC">
                                         Desktop PC
                                     </option>
-
                                     <option value="LAPTOP">Laptop</option>
                                     <option value="MONITOR">Monitor</option>
                                     <option value="PRINTER">Printer</option>
-
                                     <option value="NETWORK_DEVICE">
                                         Network Device
                                     </option>
-
                                     <option value="SERVER">Server</option>
                                     <option value="OTHER">Other</option>
                                 </select>
@@ -168,13 +229,10 @@ function DeviceFormModal({
                                 >
                                     <option value="ACTIVE">Active</option>
                                     <option value="FAULTY">Faulty</option>
-
                                     <option value="UNDER_MAINTENANCE">
                                         Under Maintenance
                                     </option>
-
                                     <option value="REPAIRED">Repaired</option>
-
                                     <option value="OUT_OF_SERVICE">
                                         Out of Service
                                     </option>
@@ -182,42 +240,75 @@ function DeviceFormModal({
 
                                 {isEditing && (
                                     <span className="field-help">
-                    Status is controlled by the maintenance workflow.
-                  </span>
+                                        Status is controlled by the maintenance workflow.
+                                    </span>
                                 )}
                             </label>
 
                             <label>
                                 Brand *
                                 <input
+                                    className={
+                                        fieldErrors.brand
+                                            ? "input-error"
+                                            : ""
+                                    }
                                     name="brand"
                                     value={form.brand}
                                     onChange={handleChange}
                                     placeholder="e.g. Dell"
-                                    required
+                                    maxLength="100"
                                 />
+
+                                {fieldErrors.brand && (
+                                    <span className="field-error-message">
+                                        {fieldErrors.brand}
+                                    </span>
+                                )}
                             </label>
 
                             <label>
                                 Model *
                                 <input
+                                    className={
+                                        fieldErrors.model
+                                            ? "input-error"
+                                            : ""
+                                    }
                                     name="model"
                                     value={form.model}
                                     onChange={handleChange}
                                     placeholder="e.g. OptiPlex 7090"
-                                    required
+                                    maxLength="100"
                                 />
+
+                                {fieldErrors.model && (
+                                    <span className="field-error-message">
+                                        {fieldErrors.model}
+                                    </span>
+                                )}
                             </label>
 
                             <label>
                                 Department *
                                 <input
+                                    className={
+                                        fieldErrors.department
+                                            ? "input-error"
+                                            : ""
+                                    }
                                     name="department"
                                     value={form.department}
                                     onChange={handleChange}
                                     placeholder="e.g. Faculty of Engineering"
-                                    required
+                                    maxLength="150"
                                 />
+
+                                {fieldErrors.department && (
+                                    <span className="field-error-message">
+                                        {fieldErrors.department}
+                                    </span>
+                                )}
                             </label>
 
                             <label>
@@ -227,6 +318,7 @@ function DeviceFormModal({
                                     value={form.location}
                                     onChange={handleChange}
                                     placeholder="e.g. Computer Laboratory"
+                                    maxLength="150"
                                 />
                             </label>
 
@@ -237,6 +329,7 @@ function DeviceFormModal({
                                     value={form.responsiblePerson}
                                     onChange={handleChange}
                                     placeholder="Full name"
+                                    maxLength="150"
                                 />
                             </label>
 
@@ -258,7 +351,12 @@ function DeviceFormModal({
                                     onChange={handleChange}
                                     rows="3"
                                     placeholder="Additional information about the device"
+                                    maxLength="1000"
                                 />
+
+                                <span className="character-counter">
+                                    {form.notes.length}/1000
+                                </span>
                             </label>
                         </div>
                     </div>
@@ -279,7 +377,10 @@ function DeviceFormModal({
                             disabled={submitting}
                         >
                             {submitting && (
-                                <LoaderCircle className="spin" size={17} />
+                                <LoaderCircle
+                                    className="spin"
+                                    size={17}
+                                />
                             )}
 
                             {submitting
