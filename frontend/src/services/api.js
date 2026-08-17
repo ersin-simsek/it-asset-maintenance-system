@@ -99,3 +99,38 @@ export function reopenServiceRecord(id, reopenData) {
         body: JSON.stringify(reopenData),
     });
 }
+// SERVICE PART API
+
+export function getServiceParts(serviceRecordId) {
+    return request(`/service-records/${serviceRecordId}/parts`);
+}
+
+export function createServicePart(serviceRecordId, partData) {
+    return request(`/service-records/${serviceRecordId}/parts`, {
+        method: "POST",
+        body: JSON.stringify(partData),
+    });
+}
+
+export function updateServicePart(
+    serviceRecordId,
+    servicePartId,
+    partData,
+) {
+    return request(
+        `/service-records/${serviceRecordId}/parts/${servicePartId}`,
+        {
+            method: "PUT",
+            body: JSON.stringify(partData),
+        },
+    );
+}
+
+export function deleteServicePart(serviceRecordId, servicePartId) {
+    return request(
+        `/service-records/${serviceRecordId}/parts/${servicePartId}`,
+        {
+            method: "DELETE",
+        },
+    );
+}

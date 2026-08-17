@@ -35,6 +35,17 @@ public class GlobalExceptionHandler {
         );
     }
 
+    @ExceptionHandler(ServicePartNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public Map<String, Object> handleServicePartNotFound(
+            ServicePartNotFoundException exception
+    ) {
+        return createErrorResponse(
+                HttpStatus.NOT_FOUND,
+                exception.getMessage()
+        );
+    }
+
     @ExceptionHandler(DeviceAlreadyExistsException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
     public Map<String, Object> handleDeviceAlreadyExists(

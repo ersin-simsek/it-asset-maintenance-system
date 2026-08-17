@@ -6,6 +6,7 @@ import {
 } from "../services/api";
 import ReopenServiceRecordModal from "./ReopenServiceRecordModal";
 import ReturnDeviceModal from "./ReturnDeviceModal";
+import ServicePartsSection from "./ServicePartsSection";
 
 function ServiceRecordDetailModal({
                                       record,
@@ -26,8 +27,6 @@ function ServiceRecordDetailModal({
     const [showReopenModal, setShowReopenModal] = useState(false);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
-
-
 
     useEffect(() => {
         async function loadHandover() {
@@ -111,6 +110,7 @@ function ServiceRecordDetailModal({
                             <p className="eyebrow">
                                 SERVICE RECORD #{record.id}
                             </p>
+
                             <h2>Maintenance Details</h2>
                         </div>
 
@@ -160,9 +160,9 @@ function ServiceRecordDetailModal({
                             <span>Completed At</span>
                             <strong>
                                 {record.completedAt
-                                    ? new Date(record.completedAt).toLocaleString(
-                                        "en-GB",
-                                    )
+                                    ? new Date(
+                                        record.completedAt,
+                                    ).toLocaleString("en-GB")
                                     : "-"}
                             </strong>
                         </div>
@@ -179,7 +179,9 @@ function ServiceRecordDetailModal({
                                         name="status"
                                         value={formData.status}
                                         onChange={handleChange}
-                                        disabled={record.status === "RETURNED"}
+                                        disabled={
+                                            record.status === "RETURNED"
+                                        }
                                     >
                                         <option value="RECEIVED">
                                             Received
@@ -213,7 +215,9 @@ function ServiceRecordDetailModal({
                                         value={formData.technicianName}
                                         onChange={handleChange}
                                         placeholder="Technician name"
-                                        disabled={record.status === "RETURNED"}
+                                        disabled={
+                                            record.status === "RETURNED"
+                                        }
                                     />
                                 </label>
 
@@ -225,7 +229,9 @@ function ServiceRecordDetailModal({
                                         onChange={handleChange}
                                         placeholder="Describe the diagnosed problem"
                                         rows="3"
-                                        disabled={record.status === "RETURNED"}
+                                        disabled={
+                                            record.status === "RETURNED"
+                                        }
                                     />
                                 </label>
 
@@ -237,7 +243,9 @@ function ServiceRecordDetailModal({
                                         onChange={handleChange}
                                         placeholder="Describe the repair actions"
                                         rows="3"
-                                        disabled={record.status === "RETURNED"}
+                                        disabled={
+                                            record.status === "RETURNED"
+                                        }
                                     />
                                 </label>
 
@@ -249,11 +257,18 @@ function ServiceRecordDetailModal({
                                         onChange={handleChange}
                                         placeholder="Additional maintenance notes"
                                         rows="3"
-                                        disabled={record.status === "RETURNED"}
+                                        disabled={
+                                            record.status === "RETURNED"
+                                        }
                                     />
                                 </label>
                             </div>
                         </div>
+
+                        <ServicePartsSection
+                            serviceRecordId={record.id}
+                            readOnly={record.status === "RETURNED"}
+                        />
 
                         <div className="form-section">
                             <h3>Initial Handover Information</h3>
@@ -299,7 +314,9 @@ function ServiceRecordDetailModal({
 
                                     <div className="form-field-full">
                                         <span>Handover Notes</span>
-                                        <strong>{handover.notes || "-"}</strong>
+                                        <strong>
+                                            {handover.notes || "-"}
+                                        </strong>
                                     </div>
                                 </div>
                             ) : (
@@ -361,7 +378,9 @@ function ServiceRecordDetailModal({
                                     className="secondary-button"
                                     disabled={saving}
                                 >
-                                    {saving ? "Saving..." : "Save Changes"}
+                                    {saving
+                                        ? "Saving..."
+                                        : "Save Changes"}
                                 </button>
                             )}
 
@@ -369,7 +388,9 @@ function ServiceRecordDetailModal({
                                 <button
                                     type="button"
                                     className="primary-button"
-                                    onClick={() => setShowReturnModal(true)}
+                                    onClick={() =>
+                                        setShowReturnModal(true)
+                                    }
                                 >
                                     <RotateCcw size={17} />
                                     Return Device
@@ -380,7 +401,9 @@ function ServiceRecordDetailModal({
                                 <button
                                     type="button"
                                     className="danger-button"
-                                    onClick={() => setShowReopenModal(true)}
+                                    onClick={() =>
+                                        setShowReopenModal(true)
+                                    }
                                 >
                                     <RotateCcw size={17} />
                                     Reopen Record
