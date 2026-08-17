@@ -48,6 +48,19 @@ public class MaintenanceService {
                         new DeviceNotFoundException(request.deviceId())
                 );
 
+        boolean hasOpenServiceRecord =
+                serviceRecordRepository
+                        .existsByDeviceIdAndStatusNot(
+                                request.deviceId(),
+                                MaintenanceStatus.RETURNED
+                        );
+
+        if (hasOpenServiceRecord) {
+            throw new InvalidMaintenanceOperationException(
+                    "Device already has an open service record"
+            );
+        }
+
         device.setStatus(DeviceStatus.UNDER_MAINTENANCE);
 
         ServiceRecord serviceRecord = new ServiceRecord();

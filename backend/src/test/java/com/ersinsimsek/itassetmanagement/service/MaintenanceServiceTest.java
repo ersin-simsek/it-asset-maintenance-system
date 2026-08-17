@@ -17,6 +17,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import com.ersinsimsek.itassetmanagement.dto.CreateServiceRecordRequest;
+import com.ersinsimsek.itassetmanagement.entity.MaintenancePriority;
 
 import java.util.Optional;
 
@@ -282,7 +284,57 @@ class MaintenanceServiceTest {
         verify(handoverRepository).save(handover);
         verify(serviceRecordRepository).save(serviceRecord);
     }
+    @Test
+    void shouldRejectReceivingDeviceWithOpenServiceRecord() {
+        Device device = createDevice(
+                DeviceStatus.UNDER_MAINTENANCE
+        );
 
+        CreateServiceRecordRequest request =
+                new CreateServiceRecordRequest(
+                        1L,
+                        "Device does not start",
+                        MaintenancePriority.HIGH,
+                        "Ersin Simsek",
+                        null,
+                        "Ayse",
+                        "Demir",
+                        "05551234567",
+                        "IT Department",
+                        null
+                );
+
+        when(deviceRepository.findById(1L))
+                .thenReturn(Optional.of(device));
+
+        when(
+                serviceRecordRepository
+                        .existsByDeviceIdAndStatusNot(
+                                1L,
+                                MaintenanceStatus.RETURNED
+                        )
+        ).thenReturn(true);
+
+        InvalidMaintenanceOperationException exception =
+                assertThrows(
+                        InvalidMaintenanceOperationException.class,
+                        () ->
+                                maintenanceService.receiveDevice(
+                                        request
+                                )
+                );
+
+        assertEquals(
+                "Device already has an open service record",
+                exception.getMessage()
+        );
+
+        verify(serviceRecordRepository, never())
+                .save(any(ServiceRecord.class));
+
+        verify(handoverRepository, never())
+                .save(any(Handover.class));
+    }
     private Device createDevice(DeviceStatus status) {
         Device device = new Device();
         device.setStatus(status);

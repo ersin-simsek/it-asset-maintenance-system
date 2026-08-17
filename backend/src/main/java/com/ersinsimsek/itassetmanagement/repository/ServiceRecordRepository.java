@@ -1,5 +1,6 @@
 package com.ersinsimsek.itassetmanagement.repository;
 
+import com.ersinsimsek.itassetmanagement.entity.MaintenanceStatus;
 import com.ersinsimsek.itassetmanagement.entity.ServiceRecord;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -10,7 +11,14 @@ public interface ServiceRecordRepository
 
     List<ServiceRecord> findAllByOrderByOpenedAtDesc();
 
-    List<ServiceRecord> findByDeviceIdOrderByOpenedAtDesc(Long deviceId);
+    List<ServiceRecord> findByDeviceIdOrderByOpenedAtDesc(
+            Long deviceId
+    );
 
     boolean existsByDeviceId(Long deviceId);
+
+    boolean existsByDeviceIdAndStatusNot(
+            Long deviceId,
+            MaintenanceStatus status
+    );
 }
