@@ -1,5 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import { Eye, Pencil, Plus, Search } from "lucide-react";
+import {
+    Eye,
+    Pencil,
+    Plus,
+    Search,
+    Trash2,
+} from "lucide-react";
+import DeleteDeviceModal from "../components/DeleteDeviceModal";
 import DeviceDetailModal from "../components/DeviceDetailModal";
 import DeviceFormModal from "../components/DeviceFormModal";
 import {
@@ -16,6 +23,7 @@ function DevicesPage() {
     const [showDeviceForm, setShowDeviceForm] = useState(false);
     const [selectedDevice, setSelectedDevice] = useState(null);
     const [editingDevice, setEditingDevice] = useState(null);
+    const [deletingDevice, setDeletingDevice] = useState(null);
 
     useEffect(() => {
         getDevices()
@@ -98,6 +106,16 @@ function DevicesPage() {
             setError(requestError.message);
             throw requestError;
         }
+    }
+
+    function handleDeviceDeleted(deletedDeviceId) {
+        setDevices((currentDevices) =>
+            currentDevices.filter(
+                (device) => device.id !== deletedDeviceId,
+            ),
+        );
+
+        setDeletingDevice(null);
     }
 
     return (
@@ -213,6 +231,15 @@ function DevicesPage() {
                                                 <Pencil size={16} />
                                                 Edit
                                             </button>
+
+                                            <button
+                                                type="button"
+                                                className="table-action-button delete-action-button"
+                                                onClick={() => setDeletingDevice(device)}
+                                            >
+                                                <Trash2 size={16} />
+                                                Delete
+                                            </button>
                                         </div>
                                     </td>
                                 </tr>
@@ -236,6 +263,14 @@ function DevicesPage() {
                 <DeviceDetailModal
                     device={selectedDevice}
                     onClose={() => setSelectedDevice(null)}
+                />
+            )}
+
+            {deletingDevice && (
+                <DeleteDeviceModal
+                    device={deletingDevice}
+                    onClose={() => setDeletingDevice(null)}
+                    onDeleted={handleDeviceDeleted}
                 />
             )}
         </>

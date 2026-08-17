@@ -1167,3 +1167,94 @@ td strong {
     flex-direction: column;
   }
 }
+/* Delete device */
+
+.delete-device-modal {
+  width: min(560px, calc(100vw - 40px));
+}
+
+.delete-modal-overlay {
+  z-index: 1100;
+}
+
+.delete-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 20px;
+  padding: 16px;
+  border: 1px solid #fecaca;
+  border-radius: 12px;
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.delete-warning svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.delete-warning strong {
+  display: block;
+  margin-bottom: 5px;
+  color: #991b1b;
+}
+
+.delete-warning p {
+  margin: 0;
+  color: #b42318;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.delete-device-information {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 20px;
+  padding: 15px;
+  border: 1px solid #e5e9f0;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.delete-device-information span {
+  color: #77839a;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.delete-device-information strong {
+  color: #172033;
+  font-size: 14px;
+}
+
+.delete-confirmation-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #344054;
+  font-size: 14px;
+}
+
+.delete-confirmation-field input {
+  width: 100%;
+}
+
+.delete-action-button {
+  border-color: #fecaca;
+  color: #dc2626;
+}
+
+.delete-action-button:hover {
+  border-color: #fca5a5;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.table-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

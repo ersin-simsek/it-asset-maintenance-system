@@ -11,4 +11,6 @@ public interface ServiceRecordRepository
     List<ServiceRecord> findAllByOrderByOpenedAtDesc();
 
     List<ServiceRecord> findByDeviceIdOrderByOpenedAtDesc(Long deviceId);
+
+    boolean existsByDeviceId(Long deviceId);
 }
