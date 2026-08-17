@@ -1311,3 +1311,119 @@ td strong {
     grid-template-columns: 1fr;
   }
 }
+/* Device filters */
+
+.device-filter-bar {
+  display: grid;
+  grid-template-columns: auto repeat(4, minmax(150px, 1fr)) auto;
+  align-items: end;
+  gap: 14px;
+  padding: 18px 22px;
+  background: #fafbfc;
+  border-bottom: 1px solid #edf0f4;
+}
+
+.filter-bar-title {
+  display: flex;
+  align-items: center;
+  align-self: center;
+  gap: 8px;
+  color: #4c5869;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.filter-bar-title svg {
+  color: #2767df;
+}
+
+.filter-field {
+  display: grid;
+  gap: 7px;
+}
+
+.filter-field > span {
+  color: #697586;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.filter-field select {
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 32px 9px 11px;
+  color: #273244;
+  background: white;
+  border: 1px solid #d9dfe7;
+  border-radius: 8px;
+  outline: none;
+  font-size: 13px;
+}
+
+.filter-field select:focus {
+  border-color: #3275f6;
+  box-shadow: 0 0 0 3px rgb(50 117 246 / 10%);
+}
+
+.clear-filter-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  gap: 6px;
+  padding: 9px 13px;
+  color: #526077;
+  background: white;
+  border: 1px solid #d9dfe7;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.clear-filter-button:hover:not(:disabled) {
+  color: #b42318;
+  background: #fff5f5;
+  border-color: #f2b8b5;
+}
+
+.clear-filter-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.empty-state-action {
+  margin-top: 12px;
+  padding: 8px 12px;
+  color: #2767df;
+  background: #eef4ff;
+  border: 1px solid #cdddfc;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.empty-state-action:hover {
+  background: #e1ebff;
+}
+
+@media (max-width: 1250px) {
+  .device-filter-bar {
+    grid-template-columns: repeat(2, minmax(180px, 1fr));
+  }
+
+  .filter-bar-title {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 650px) {
+  .device-filter-bar {
+    grid-template-columns: 1fr;
+  }
+
+  .filter-bar-title {
+    grid-column: auto;
+  }
+}
