@@ -1,5 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import { Eye, Plus, Search, Wrench } from "lucide-react";
+import {
+    Eye,
+    Plus,
+    Search,
+    SlidersHorizontal,
+    Wrench,
+    X,
+} from "lucide-react";
 import {
     createServiceRecord,
     getDevices,
@@ -26,10 +33,32 @@ function formatDate(date) {
     return new Date(date).toLocaleString("en-GB");
 }
 
+function compareText(firstValue, secondValue) {
+    return String(firstValue || "").localeCompare(
+        String(secondValue || ""),
+        "en",
+        {
+            numeric: true,
+            sensitivity: "base",
+        },
+    );
+}
+
+const priorityOrder = {
+    LOW: 1,
+    MEDIUM: 2,
+    HIGH: 3,
+    CRITICAL: 4,
+};
+
 function ServiceRecordsPage() {
     const [serviceRecords, setServiceRecords] = useState([]);
     const [devices, setDevices] = useState([]);
     const [searchTerm, setSearchTerm] = useState("");
+    const [statusFilter, setStatusFilter] = useState("ALL");
+    const [priorityFilter, setPriorityFilter] = useState("ALL");
+    const [technicianFilter, setTechnicianFilter] = useState("ALL");
+    const [sortOption, setSortOption] = useState("NEWEST");
     const [loading, setLoading] = useState(true);
     const [creating, setCreating] = useState(false);
     const [error, setError] = useState("");
@@ -59,14 +88,50 @@ function ServiceRecordsPage() {
         loadPageData();
     }, []);
 
+    const statusOptions = useMemo(
+        () =>
+            [
+                ...new Set(
+                    serviceRecords
+                        .map((record) => record.status)
+                        .filter(Boolean),
+                ),
+            ].sort(compareText),
+        [serviceRecords],
+    );
+
+    const priorityOptions = useMemo(
+        () =>
+            [
+                ...new Set(
+                    serviceRecords
+                        .map((record) => record.priority)
+                        .filter(Boolean),
+                ),
+            ].sort(
+                (firstPriority, secondPriority) =>
+                    (priorityOrder[secondPriority] || 0) -
+                    (priorityOrder[firstPriority] || 0),
+            ),
+        [serviceRecords],
+    );
+
+    const technicianOptions = useMemo(
+        () =>
+            [
+                ...new Set(
+                    serviceRecords
+                        .map((record) => record.technicianName)
+                        .filter(Boolean),
+                ),
+            ].sort(compareText),
+        [serviceRecords],
+    );
+
     const filteredRecords = useMemo(() => {
         const normalizedSearch = searchTerm.toLowerCase().trim();
 
-        if (!normalizedSearch) {
-            return serviceRecords;
-        }
-
-        return serviceRecords.filter((record) => {
+        const matchingRecords = serviceRecords.filter((record) => {
             const searchableValues = [
                 record.id,
                 record.device?.inventoryNumber,
@@ -78,13 +143,95 @@ function ServiceRecordsPage() {
                 record.priority,
             ];
 
-            return searchableValues.some((value) =>
-                String(value || "")
-                    .toLowerCase()
-                    .includes(normalizedSearch),
+            const matchesSearch =
+                !normalizedSearch ||
+                searchableValues.some((value) =>
+                    String(value || "")
+                        .toLowerCase()
+                        .includes(normalizedSearch),
+                );
+
+            const matchesStatus =
+                statusFilter === "ALL" || record.status === statusFilter;
+
+            const matchesPriority =
+                priorityFilter === "ALL" ||
+                record.priority === priorityFilter;
+
+            const matchesTechnician =
+                technicianFilter === "ALL" ||
+                record.technicianName === technicianFilter;
+
+            return (
+                matchesSearch &&
+                matchesStatus &&
+                matchesPriority &&
+                matchesTechnician
             );
         });
-    }, [serviceRecords, searchTerm]);
+
+        return [...matchingRecords].sort((firstRecord, secondRecord) => {
+            switch (sortOption) {
+                case "OLDEST":
+                    return (
+                        new Date(firstRecord.openedAt).getTime() -
+                        new Date(secondRecord.openedAt).getTime()
+                    );
+                case "DEVICE_ASC":
+                    return compareText(
+                        firstRecord.device?.inventoryNumber,
+                        secondRecord.device?.inventoryNumber,
+                    );
+                case "DEVICE_DESC":
+                    return compareText(
+                        secondRecord.device?.inventoryNumber,
+                        firstRecord.device?.inventoryNumber,
+                    );
+                case "PRIORITY_HIGH":
+                    return (
+                        (priorityOrder[secondRecord.priority] || 0) -
+                        (priorityOrder[firstRecord.priority] || 0) ||
+                        new Date(secondRecord.openedAt).getTime() -
+                        new Date(firstRecord.openedAt).getTime()
+                    );
+                case "PRIORITY_LOW":
+                    return (
+                        (priorityOrder[firstRecord.priority] || 0) -
+                        (priorityOrder[secondRecord.priority] || 0) ||
+                        new Date(secondRecord.openedAt).getTime() -
+                        new Date(firstRecord.openedAt).getTime()
+                    );
+                case "NEWEST":
+                default:
+                    return (
+                        new Date(secondRecord.openedAt).getTime() -
+                        new Date(firstRecord.openedAt).getTime()
+                    );
+            }
+        });
+    }, [
+        serviceRecords,
+        searchTerm,
+        statusFilter,
+        priorityFilter,
+        technicianFilter,
+        sortOption,
+    ]);
+
+    const hasActiveFilters =
+        searchTerm.trim() !== "" ||
+        statusFilter !== "ALL" ||
+        priorityFilter !== "ALL" ||
+        technicianFilter !== "ALL" ||
+        sortOption !== "NEWEST";
+
+    function clearFilters() {
+        setSearchTerm("");
+        setStatusFilter("ALL");
+        setPriorityFilter("ALL");
+        setTechnicianFilter("ALL");
+        setSortOption("NEWEST");
+    }
 
     async function handleRecordCreated(formData) {
         try {
@@ -169,7 +316,10 @@ function ServiceRecordsPage() {
                 <div className="table-toolbar">
                     <div>
                         <h2>Maintenance Records</h2>
-                        <p>{serviceRecords.length} records in total</p>
+                        <p>
+                            Showing {filteredRecords.length} of{" "}
+                            {serviceRecords.length} record(s)
+                        </p>
                     </div>
 
                     <div className="search-box">
@@ -179,9 +329,107 @@ function ServiceRecordsPage() {
                             type="text"
                             placeholder="Search service records..."
                             value={searchTerm}
-                            onChange={(event) => setSearchTerm(event.target.value)}
+                            onChange={(event) =>
+                                setSearchTerm(event.target.value)
+                            }
                         />
                     </div>
+                </div>
+
+                <div className="device-filter-bar">
+                    <div className="filter-bar-title">
+                        <SlidersHorizontal size={18} />
+                        <span>Filters</span>
+                    </div>
+
+                    <label className="filter-field">
+                        <span>Status</span>
+
+                        <select
+                            value={statusFilter}
+                            onChange={(event) =>
+                                setStatusFilter(event.target.value)
+                            }
+                        >
+                            <option value="ALL">All statuses</option>
+
+                            {statusOptions.map((status) => (
+                                <option value={status} key={status}>
+                                    {formatStatus(status)}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+
+                    <label className="filter-field">
+                        <span>Priority</span>
+
+                        <select
+                            value={priorityFilter}
+                            onChange={(event) =>
+                                setPriorityFilter(event.target.value)
+                            }
+                        >
+                            <option value="ALL">All priorities</option>
+
+                            {priorityOptions.map((priority) => (
+                                <option value={priority} key={priority}>
+                                    {formatStatus(priority)}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+
+                    <label className="filter-field">
+                        <span>Technician</span>
+
+                        <select
+                            value={technicianFilter}
+                            onChange={(event) =>
+                                setTechnicianFilter(event.target.value)
+                            }
+                        >
+                            <option value="ALL">All technicians</option>
+
+                            {technicianOptions.map((technician) => (
+                                <option value={technician} key={technician}>
+                                    {technician}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+
+                    <label className="filter-field">
+                        <span>Sort By</span>
+
+                        <select
+                            value={sortOption}
+                            onChange={(event) =>
+                                setSortOption(event.target.value)
+                            }
+                        >
+                            <option value="NEWEST">Newest first</option>
+                            <option value="OLDEST">Oldest first</option>
+                            <option value="DEVICE_ASC">Device A–Z</option>
+                            <option value="DEVICE_DESC">Device Z–A</option>
+                            <option value="PRIORITY_HIGH">
+                                Highest priority
+                            </option>
+                            <option value="PRIORITY_LOW">
+                                Lowest priority
+                            </option>
+                        </select>
+                    </label>
+
+                    <button
+                        type="button"
+                        className="clear-filter-button"
+                        onClick={clearFilters}
+                        disabled={!hasActiveFilters}
+                    >
+                        <X size={16} />
+                        Clear
+                    </button>
                 </div>
 
                 {loading ? (
@@ -196,9 +444,17 @@ function ServiceRecordsPage() {
                     <div className="empty-state">
                         <Wrench size={38} />
                         <h3>No service records found</h3>
-                        <p>
-                            Create a service record when a device is delivered for repair.
-                        </p>
+                        <p>No records match the selected filters.</p>
+
+                        {hasActiveFilters && (
+                            <button
+                                type="button"
+                                className="empty-state-action"
+                                onClick={clearFilters}
+                            >
+                                Clear all filters
+                            </button>
+                        )}
                     </div>
                 ) : (
                     <div className="table-scroll">
@@ -237,22 +493,24 @@ function ServiceRecordsPage() {
 
                                     <td>{record.reportedProblem || "-"}</td>
 
-                                    <td>{record.technicianName || "Not assigned"}</td>
-
                                     <td>
-                      <span
-                          className={`priority-badge priority-${record.priority?.toLowerCase()}`}
-                      >
-                        {formatStatus(record.priority)}
-                      </span>
+                                        {record.technicianName || "Not assigned"}
                                     </td>
 
                                     <td>
-                      <span
-                          className={`status-badge status-${record.status?.toLowerCase()}`}
-                      >
-                        {formatStatus(record.status)}
-                      </span>
+                                        <span
+                                            className={`priority-badge priority-${record.priority?.toLowerCase()}`}
+                                        >
+                                            {formatStatus(record.priority)}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span
+                                            className={`status-badge status-${record.status?.toLowerCase()}`}
+                                        >
+                                            {formatStatus(record.status)}
+                                        </span>
                                     </td>
 
                                     <td>{formatDate(record.openedAt)}</td>
@@ -261,7 +519,9 @@ function ServiceRecordsPage() {
                                         <button
                                             type="button"
                                             className="table-action-button"
-                                            onClick={() => setSelectedRecord(record)}
+                                            onClick={() =>
+                                                setSelectedRecord(record)
+                                            }
                                         >
                                             <Eye size={17} />
                                             View
