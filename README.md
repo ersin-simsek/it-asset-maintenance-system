@@ -8,6 +8,7 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1)
 ![Tests](https://img.shields.io/badge/Tests-24%20Passing-brightgreen)
 ![OpenAPI](https://img.shields.io/badge/OpenAPI-3.1-85EA2D)
+[![CI](https://github.com/ersin-simsek/it-asset-maintenance-system/actions/workflows/ci.yml/badge.svg)](https://github.com/ersin-simsek/it-asset-maintenance-system/actions/workflows/ci.yml)
 
 A full-stack web application for managing IT assets and tracking their complete maintenance lifecycle—from initial delivery to the IT department through diagnosis, repair, parts usage and final return.
 
