@@ -12,6 +12,10 @@
 
 A full-stack web application for managing IT assets and tracking their complete maintenance lifecycle—from initial delivery to the IT department through diagnosis, repair, parts usage and final return.
 
+[View screenshots](#screenshots) · [Run locally](#getting-started) · [Explore the API](#api-documentation)
+
+**Try a maintenance scenario.** Register a device, open a service record, and track the diagnosis and repair. Add a replacement part to see the cost update, then mark the repair complete and record the return. The API prevents duplicate open service records and protects returned records from edits.
+
 ![Application Dashboard](docs/screenshots/dashboard.png)
 
 ## Table of Contents
@@ -395,7 +399,7 @@ Install the following software:
 ### 1. Clone the repository
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/ersin-simsek/it-asset-maintenance-system.git
 cd it-asset-maintenance-system
 ```
 
