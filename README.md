@@ -1,215 +1,67 @@
+[English](README.md) | [Türkçe](README.tr.md) | [Deutsch](README.de.md)
+
 # IT Asset & Maintenance Management System
 
-[English](README.md) | [Deutsch](README.de.md)
-
-![Java](https://img.shields.io/badge/Java-17-orange)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1.0-6DB33F)
-![React](https://img.shields.io/badge/React-19-61DAFB)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1)
-![Tests](https://img.shields.io/badge/Tests-24%20Passing-brightgreen)
-![OpenAPI](https://img.shields.io/badge/OpenAPI-3.1-85EA2D)
-[![CI](https://github.com/ersin-simsek/it-asset-maintenance-system/actions/workflows/ci.yml/badge.svg)](https://github.com/ersin-simsek/it-asset-maintenance-system/actions/workflows/ci.yml)
-
-A full-stack web application for managing IT assets and tracking their complete maintenance lifecycle—from initial delivery to the IT department through diagnosis, repair, parts usage and final return.
-
-[View screenshots](#screenshots) · [Run locally](#getting-started) · [Explore the API](#api-documentation)
-
-**Try a maintenance scenario.** Register a device, open a service record, and track the diagnosis and repair. Add a replacement part to see the cost update, then mark the repair complete and record the return. The API prevents duplicate open service records and protects returned records from edits.
-
-![Application Dashboard](docs/screenshots/dashboard.png)
-
-## Table of Contents
-
-- [Project Background](#project-background)
-- [Key Features](#key-features)
-- [Business Rules](#business-rules)
-- [Technology Stack](#technology-stack)
-- [Application Architecture](#application-architecture)
-- [Maintenance Workflow](#maintenance-workflow)
-- [Database Model](#database-model)
-- [Screenshots](#screenshots)
-- [API Documentation](#api-documentation)
-- [Testing](#testing)
-- [Getting Started](#getting-started)
-- [Project Structure](#project-structure)
-- [API Endpoints](#api-endpoints)
-- [Roadmap](#roadmap)
-- [Author](#author)
+A full-stack web application that digitises IT equipment intake, maintenance, repair and spare-parts tracking.
 
 ## Project Background
 
-This project was inspired by a real workflow I observed while working at the Mersin University IT Department through an İŞKUR program.
+While working in the IT department at Mersin University, I observed that equipment deliveries and repair operations were documented using paper forms.
 
-Computers, monitors, printers and other IT assets were delivered to the department for repair or maintenance. The process required tracking device information, the person delivering the device, the reported problem, diagnosis, repair actions, replacement parts, technician assignments and final return information.
+This project was inspired by the idea of digitising those processes. It brings equipment information, reported faults, repair records, maintenance history and spare-parts tracking together in a single web application.
 
-The application digitizes this workflow and provides a structured history for every registered asset.
+The project is an independent portfolio application inspired by a real workplace workflow.
 
-## Key Features
+## Features
 
-### Device Management
+- Register devices and search, filter and sort inventory. Track condition, location, assigned department and maintenance history.
+- Open a service record with delivery details, fault and priority. Record diagnosis, repair actions, technician and return details.
+- Track replacement parts, quantities, unit costs and totals. The dashboard shows device and service counts, priority and recent activity.
+- The backend validates unique inventory and supplied serial numbers, blocks deletion when maintenance history exists and prevents more than one open record per device.
 
-- Register and manage IT assets
-- Unique inventory number validation
-- Unique serial number validation
-- Device type, brand, model and department tracking
-- Location and responsible person information
-- Purchase date and device notes
-- Detailed device view
-- Complete maintenance history
-- Search across multiple device fields
-- Filter by status, device type and department
-- Sort by registration order, inventory number and brand
-- Protected deletion workflow
-- Devices with maintenance history cannot be deleted
+## Screenshots
 
-### Maintenance Management
+![Dashboard](docs/screenshots/dashboard.png)
 
-- Receive registered devices for maintenance
-- Record the person who delivered the device
-- Store phone number, department and handover notes
-- Assign maintenance priority
-- Record reported problems
-- Assign technicians
-- Add diagnosis and repair actions
-- Track maintenance notes
-- View initial handover and return information
-- Search, filter and sort service records
-- Prevent multiple open service records for the same device
+[Device inventory](docs/screenshots/devices.png)
 
-### Maintenance Workflow
+[Service records](docs/screenshots/service-records.png)
 
-- `RECEIVED`
-- `IN_PROGRESS`
-- `WAITING_FOR_PART`
-- `COMPLETED`
-- `RETURNED`
+[Service record details](docs/screenshots/service-record-details.png)
 
-### Parts and Cost Management
+[Parts and costs](docs/screenshots/parts-management.png)
 
-- Add parts and materials to service records
-- Edit recorded parts
-- Delete recorded parts
-- Track quantity and unit cost
-- Automatically calculate line totals
-- Automatically calculate total parts cost
-- Prevent modifications after a device has been returned
-
-### Dashboard
-
-- Total device count
-- Device status statistics
-- Total service record count
-- Maintenance status statistics
-- High and critical priority counts
-- Recently registered devices
-- Recently opened service records
-
-### Validation and Error Handling
-
-- Frontend field validation
-- Backend Jakarta Bean Validation
-- Field-specific validation feedback
-- Duplicate inventory and serial number errors
-- Maintenance workflow rule validation
-- Consistent JSON error responses
-- Loading, empty and error states
-
-## Business Rules
-
-The application enforces important maintenance rules on the backend:
-
-- Inventory numbers must be unique.
-- Serial numbers must be unique when provided.
-- A device with maintenance history cannot be deleted.
-- A device cannot have more than one open service record.
-- Diagnosis is required before completing a repair.
-- Action taken is required before completing a repair.
-- Only completed service records can be returned.
-- Returned service records cannot be edited.
-- Returned records may only be reopened with a mandatory reason.
-- Parts belonging to returned service records cannot be added, edited or deleted.
-- Device status is synchronized with maintenance status changes.
+[Swagger UI](docs/screenshots/swagger-ui.png)
 
 ## Technology Stack
 
-### Backend
-
-- Java 17
-- Spring Boot 4.1.0
-- Spring Web MVC
-- Spring Data JPA
-- Jakarta Bean Validation
-- PostgreSQL 17
-- Maven
-- springdoc OpenAPI
-- Swagger UI
-
-### Frontend
-
-- React 19
-- JavaScript
-- Vite 8
-- React Router
-- Lucide React
-- HTML5
-- CSS3
-- Fetch API
-
-### Testing and Quality
-
-- JUnit 5
-- Mockito
-- Spring Boot Test
-- Vitest
-- React Testing Library
-- Testing Library User Event
-- ESLint
-- Vite production build
+- Java 17, Spring Boot 4.1.0, Spring MVC, Spring Data JPA, Jakarta Bean Validation, Maven
+- PostgreSQL 17, springdoc OpenAPI 3.1.0, Swagger UI
+- JavaScript, React 19.2.8, React Router 7.18.2, Vite 8.2.1, Node.js 24
+- JUnit, Mockito, Vitest 4.1.10, React Testing Library, ESLint
 
 ## Application Architecture
 
+React requests the REST API. Controllers validate input and map requests. Services apply maintenance rules, Spring Data JPA persists entities and PostgreSQL stores the records. The API uses structured validation and error responses.
+
 ```mermaid
 flowchart LR
-    UI["React Frontend"] --> API["Spring Boot REST API"]
+    UI["React"] --> API["Spring Boot REST API"]
     API --> SERVICE["Service Layer"]
-    SERVICE --> REPOSITORY["Spring Data JPA"]
-    REPOSITORY --> DB[("PostgreSQL")]
-    API --> DOCS["OpenAPI / Swagger UI"]
+    SERVICE --> JPA["Spring Data JPA"]
+    JPA --> DB[("PostgreSQL")]
+    API --> OPENAPI["OpenAPI / Swagger UI"]
 ```
-
-The backend follows a layered architecture:
-
-- **Controller layer:** Exposes REST endpoints.
-- **Service layer:** Implements business rules and transactions.
-- **Repository layer:** Handles database access through Spring Data JPA.
-- **Entity layer:** Represents the relational data model.
-- **DTO layer:** Defines validated request models.
-- **Exception layer:** Produces consistent API error responses.
 
 ## Maintenance Workflow
 
-```mermaid
-stateDiagram-v2
-    [*] --> RECEIVED
-    RECEIVED --> IN_PROGRESS
-    IN_PROGRESS --> WAITING_FOR_PART
-    WAITING_FOR_PART --> IN_PROGRESS
-    IN_PROGRESS --> COMPLETED
-    WAITING_FOR_PART --> COMPLETED
-    COMPLETED --> RETURNED
-    RETURNED --> COMPLETED: Reopen with reason
-```
+A typical case starts at `RECEIVED`, moves to `IN_PROGRESS` or `WAITING_FOR_PART`, then reaches `COMPLETED`. Completion requires a diagnosis and repair action. Record the handover to mark it `RETURNED`. Returned records and their parts are read-only until an explicit reopen with a reason, which restores `COMPLETED`.
 
-Device status changes automatically during the workflow:
-
-| Maintenance event | Device status |
-|---|---|
-| Service record created | `UNDER_MAINTENANCE` |
-| Repair completed | `REPAIRED` |
-| Device returned | `ACTIVE` |
-| Returned record reopened | `REPAIRED` |
+The device is `UNDER_MAINTENANCE` when a record is open prior to completion, `REPAIRED` after completion or reopening, and `ACTIVE` after return.
 
 ## Database Model
+
+Inventory and serial numbers are identified on the device. Service records hold status and repair details, handover holds delivery and return details, and service parts hold quantity and unit cost.
 
 ```mermaid
 erDiagram
@@ -271,303 +123,73 @@ erDiagram
     }
 ```
 
-## Screenshots
-
-### Device Management
-
-Search, filter, sort and manage registered IT assets.
-
-![Device Management](docs/screenshots/devices.png)
-
-### Service Records
-
-Track reported problems, technicians, priorities and maintenance statuses.
-
-![Service Records](docs/screenshots/service-records.png)
-
-### Maintenance Details
-
-Review diagnosis, repair actions, technician information and maintenance notes.
-
-![Maintenance Details](docs/screenshots/service-record-details.png)
-
-### Parts and Materials
-
-Record replacement parts and automatically calculate maintenance costs.
-
-![Parts Management](docs/screenshots/parts-management.png)
-
-### API Documentation
-
-Interactive OpenAPI documentation generated with springdoc and Swagger UI.
-
-![Swagger UI](docs/screenshots/swagger-ui.png)
-
-## API Documentation
-
-When the backend is running, Swagger UI is available at:
-
-```text
-http://localhost:8080/swagger-ui.html
-```
-
-The generated OpenAPI JSON document is available at:
-
-```text
-http://localhost:8080/v3/api-docs
-```
-
-Swagger UI provides:
-
-- Endpoint groups
-- Request schemas
-- Response schemas
-- Validation constraints
-- HTTP status descriptions
-- Interactive API execution
-
-## Testing
-
-The project currently includes **24 automated tests**:
-
-- 18 backend tests
-- 6 frontend component tests
-
-### Backend coverage
-
-- Device uniqueness rules
-- Device deletion protection
-- Device not-found handling
-- Maintenance completion validation
-- Device return workflow
-- Returned record protection
-- Reopen workflow
-- Duplicate open service record prevention
-- Service part creation
-- Service part cost calculation
-- Service part editing
-- Service part deletion
-- Returned record part protection
-
-Run backend tests:
-
-```powershell
-cd backend
-.\mvnw.cmd test
-```
-
-### Frontend coverage
-
-- Device form validation
-- Service record form validation
-- Automatic department selection
-- Dashboard statistics
-- Parts cost display
-- Returned record UI protection
-
-Run frontend tests:
-
-```powershell
-cd frontend
-npm test
-```
-
-Run lint:
-
-```powershell
-npm run lint
-```
-
-Create a production build:
-
-```powershell
-npm run build
-```
-
 ## Getting Started
 
-### Prerequisites
-
-Install the following software:
-
-- Java 17
-- Node.js
-- PostgreSQL 17
-- Git
-- IntelliJ IDEA or another Java IDE
-
-### 1. Clone the repository
+Install JDK 17, Node.js 24, PostgreSQL 17 and Git. Clone the repository and create the database with a PostgreSQL client.
 
 ```bash
 git clone https://github.com/ersin-simsek/it-asset-maintenance-system.git
 cd it-asset-maintenance-system
 ```
 
-### 2. Create the PostgreSQL database
-
-Open pgAdmin or `psql` and create the database:
-
 ```sql
 CREATE DATABASE it_asset_management;
 ```
 
-The application uses the following local connection by default:
-
-```properties
-spring.datasource.url=jdbc:postgresql://localhost:5432/it_asset_management
-spring.datasource.username=postgres
-```
-
-### 3. Configure the database password
-
-The PostgreSQL password is not stored in the repository.
-
-On Windows PowerShell, set the environment variable for the current session:
+The local backend connects as `postgres` on `localhost:5432`. Set the `DB_PASSWORD` environment variable in the backend terminal to the password for your local database. Use one of the following commands from the root of the cloned repository.
 
 ```powershell
-$env:DB_PASSWORD="your_postgresql_password"
-```
-
-To save it permanently for your Windows user:
-
-```powershell
-setx DB_PASSWORD "your_postgresql_password"
-```
-
-Open a new terminal after using `setx`.
-
-On Linux or macOS:
-
-```bash
-export DB_PASSWORD="your_postgresql_password"
-```
-
-### 4. Run the backend
-
-Windows:
-
-```powershell
+$env:DB_PASSWORD = "your_local_password"
 cd backend
 .\mvnw.cmd spring-boot:run
 ```
 
-Linux or macOS:
-
 ```bash
+export DB_PASSWORD="your_local_password"
 cd backend
+chmod +x mvnw
 ./mvnw spring-boot:run
 ```
 
-The backend runs at:
-
-```text
-http://localhost:8080
-```
-
-Hibernate creates and updates the required tables automatically.
-
-### 5. Run the frontend
-
-Open a second terminal:
+Start the frontend in a second terminal from the repository root.
 
 ```bash
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
-The frontend runs at:
+The frontend starts at `http://localhost:5173` and the API at `http://localhost:8080`. Hibernate updates the local database schema at startup.
 
-```text
-http://localhost:5173
-```
+## API Documentation
+
+Open `http://localhost:8080/swagger-ui.html` for the interactive API and `http://localhost:8080/v3/api-docs` for the OpenAPI JSON.
+
+### API Endpoints
+
+| Method | Endpoint |
+| --- | --- |
+| `GET, POST` | `/api/devices` |
+| `GET, PUT, DELETE` | `/api/devices/{id}` |
+| `GET, POST` | `/api/service-records` |
+| `GET, PUT` | `/api/service-records/{id}` |
+| `GET` | `/api/service-records/device/{deviceId}` |
+| `GET` | `/api/service-records/{id}/handover` |
+| `POST` | `/api/service-records/{id}/return` |
+| `POST` | `/api/service-records/{id}/reopen` |
+| `GET, POST` | `/api/service-records/{serviceRecordId}/parts` |
+| `PUT, DELETE` | `/api/service-records/{serviceRecordId}/parts/{servicePartId}` |
+
+## Testing
+
+The source contains 18 JUnit backend tests and six Vitest component tests. GitHub Actions runs both suites, ESLint and a production build. [GitHub Actions](https://github.com/ersin-simsek/it-asset-maintenance-system/actions/workflows/ci.yml)
+
+From the repository root, run the backend tests with `./mvnw test` in `backend/` (`.\mvnw.cmd test` on Windows). In `frontend/`, run `npm ci`, then `npm test`, `npm run lint` or `npm run build`.
 
 ## Project Structure
 
-```text
-it-asset-maintenance-system/
-├── backend/
-│   ├── src/main/java/com/ersinsimsek/itassetmanagement/
-│   │   ├── config/
-│   │   ├── controller/
-│   │   ├── dto/
-│   │   ├── entity/
-│   │   ├── exception/
-│   │   ├── repository/
-│   │   └── service/
-│   ├── src/main/resources/
-│   ├── src/test/
-│   └── pom.xml
-├── frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   ├── services/
-│   │   └── test/
-│   ├── package.json
-│   └── vite.config.js
-├── docs/
-│   └── screenshots/
-├── .gitignore
-└── README.md
-```
+- [`backend/`](backend/) · Spring Boot API, service logic and tests
+- [`frontend/`](frontend/) · React pages, components, API client and tests
+- [`docs/screenshots/`](docs/screenshots/) · Application screenshots
 
-## API Endpoints
-
-### Devices
-
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/devices` | List all devices |
-| `GET` | `/api/devices/{id}` | Get a device |
-| `POST` | `/api/devices` | Create a device |
-| `PUT` | `/api/devices/{id}` | Update a device |
-| `DELETE` | `/api/devices/{id}` | Delete a device without maintenance history |
-
-### Service Records
-
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/service-records` | List all service records |
-| `GET` | `/api/service-records/{id}` | Get a service record |
-| `GET` | `/api/service-records/device/{deviceId}` | Get device maintenance history |
-| `POST` | `/api/service-records` | Receive a device for maintenance |
-| `PUT` | `/api/service-records/{id}` | Update maintenance progress |
-| `GET` | `/api/service-records/{id}/handover` | Get handover information |
-| `POST` | `/api/service-records/{id}/return` | Return a completed device |
-| `POST` | `/api/service-records/{id}/reopen` | Reopen a returned record |
-
-### Service Parts
-
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/service-records/{serviceRecordId}/parts` | List service parts |
-| `POST` | `/api/service-records/{serviceRecordId}/parts` | Add a service part |
-| `PUT` | `/api/service-records/{serviceRecordId}/parts/{servicePartId}` | Update a service part |
-| `DELETE` | `/api/service-records/{serviceRecordId}/parts/{servicePartId}` | Delete a service part |
-
-## Roadmap
-
-Planned professional extensions:
-
-- Spring Security
-- JWT authentication
-- User accounts
-- `ADMIN` and `TECHNICIAN` roles
-- Role-based backend authorization
-- Role-based frontend controls
-- Dashboard charts
-- Pagination
-- Dockerfiles
-- Docker Compose
-- GitHub Actions
-- Automated CI pipeline
-- Production deployment
-
-## Author
-
-**Ersin Simsek**
-
-Computer Engineering student with international study experience at Rzeszów University of Technology and practical IT maintenance experience at Mersin University.
-
-This project was developed as a portfolio project for software development, IT systems and dual study opportunities.
+[MIT license](LICENSE)

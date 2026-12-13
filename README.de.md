@@ -1,220 +1,195 @@
-# IT-Inventar- und Wartungsmanagementsystem
+[English](README.md) | [Türkçe](README.tr.md) | [Deutsch](README.de.md)
 
-[English](README.md) | [Deutsch](README.de.md)
+# IT Asset & Maintenance Management System
 
-Eine Full-Stack-Webanwendung zur Verwaltung von IT-Geräten und zur Dokumentation des gesamten Wartungsprozesses – von der Annahme eines Geräts bis zur Diagnose, Reparatur, Ersatzteilverwaltung und Rückgabe.
-
-![Dashboard](docs/screenshots/dashboard.png)
+Eine Full-Stack-Webanwendung zur Erfassung von Geräteannahme, Wartung, Reparaturen und Ersatzteilen.
 
 ## Projekthintergrund
 
-Dieses Projekt basiert auf einem realen Arbeitsablauf, den ich während meiner Tätigkeit in der IT-Abteilung der Universität Mersin im Rahmen eines İŞKUR-Programms kennengelernt habe.
+Während meiner Tätigkeit in der IT-Abteilung der Universität Mersin habe ich beobachtet, dass die Annahme von Geräten und Reparaturvorgänge mit Papierformularen dokumentiert wurden.
 
-Computer, Monitore, Drucker und andere IT-Geräte wurden zur Reparatur oder Wartung in die Abteilung gebracht. Dabei mussten Geräteinformationen, Kontaktdaten, gemeldete Probleme, Diagnosen, Reparaturmaßnahmen, verwendete Ersatzteile und Rückgabeinformationen dokumentiert werden.
+Dieses Projekt entstand aus der Idee, diese Abläufe zu digitalisieren. Die Webanwendung ermöglicht die zentrale Verwaltung von Geräten, gemeldeten Fehlern, Reparaturen, Wartungsverläufen und Ersatzteilen.
 
-Die Anwendung digitalisiert diesen Prozess und erstellt für jedes Gerät eine nachvollziehbare Wartungshistorie.
+Es handelt sich um ein eigenständiges Portfolio-Projekt, das von realen Arbeitsabläufen inspiriert wurde.
 
-## Hauptfunktionen
+## Funktionen
 
-### Geräteverwaltung
-
-- IT-Geräte erfassen, anzeigen und bearbeiten
-- Eindeutige Inventar- und Seriennummern
-- Gerätetyp, Marke, Modell und Abteilung
-- Standort und verantwortliche Person
-- Kaufdatum und Notizen
-- Suche, Filterung und Sortierung
-- Vollständige Wartungshistorie
-- Geschützter Löschvorgang
-
-### Wartungsverwaltung
-
-- Geräte zur Wartung annehmen
-- Kontaktdaten der übergebenden Person speichern
-- Gemeldetes Problem und Priorität erfassen
-- Techniker zuweisen
-- Diagnose und durchgeführte Maßnahmen dokumentieren
-- Übergabe- und Rückgabeinformationen verwalten
-- Suche, Filterung und Sortierung
-- Mehrere offene Wartungsvorgänge für dasselbe Gerät verhindern
-
-### Wartungsstatus
-
-```mermaid
-stateDiagram-v2
-    [*] --> RECEIVED
-    RECEIVED --> IN_PROGRESS
-    IN_PROGRESS --> WAITING_FOR_PART
-    WAITING_FOR_PART --> IN_PROGRESS
-    IN_PROGRESS --> COMPLETED
-    WAITING_FOR_PART --> COMPLETED
-    COMPLETED --> RETURNED
-    RETURNED --> COMPLETED: Mit Begründung erneut öffnen
-```
-
-### Ersatzteile und Kosten
-
-- Ersatzteile hinzufügen, bearbeiten und löschen
-- Menge und Stückpreis speichern
-- Gesamtkosten automatisch berechnen
-- Änderungen nach der Geräterückgabe verhindern
-
-### Dashboard
-
-- Gerätestatistiken
-- Wartungsstatistiken
-- Prioritätsübersicht
-- Zuletzt registrierte Geräte
-- Zuletzt eröffnete Wartungsvorgänge
-
-## Verwendete Technologien
-
-### Backend
-
-- Java 17
-- Spring Boot 4.1.0
-- Spring Web MVC
-- Spring Data JPA
-- Jakarta Bean Validation
-- PostgreSQL 17
-- Maven
-- OpenAPI und Swagger UI
-
-### Frontend
-
-- React 19
-- JavaScript
-- Vite 8
-- React Router
-- Lucide React
-- HTML und CSS
-
-### Tests und Qualität
-
-- JUnit 5
-- Mockito
-- Vitest
-- React Testing Library
-- ESLint
-- Vite Production Build
-
-Das Projekt enthält derzeit **24 erfolgreiche automatisierte Tests**:
-
-- 18 Backend-Tests
-- 6 Frontend-Tests
+- Geräte erfassen und das Inventar durchsuchen, filtern und sortieren. Zustand, Standort, zuständige Abteilung und Wartungsverlauf nachvollziehen.
+- Einen Servicevorgang mit Übergabedaten, Fehler und Priorität anlegen. Diagnose, Reparaturmaßnahmen, zuständige Person und Rückgabe erfassen.
+- Ersatzteile, Anzahl, Stückkosten und Summen verfolgen. Das Dashboard zeigt Kennzahlen, Prioritäten und aktuelle Vorgänge.
+- Das Backend prüft Inventarnummern und angegebene Seriennummern auf Eindeutigkeit. Es verhindert das Löschen von Geräten mit Wartungsverlauf und mehrere offene Vorgänge pro Gerät.
 
 ## Screenshots
 
-### Geräteverwaltung
+![Dashboard](docs/screenshots/dashboard.png)
 
-![Geräteverwaltung](docs/screenshots/devices.png)
+[Geräteinventar](docs/screenshots/devices.png)
 
-### Wartungsvorgänge
+[Servicevorgänge](docs/screenshots/service-records.png)
 
-![Wartungsvorgänge](docs/screenshots/service-records.png)
+[Details eines Servicevorgangs](docs/screenshots/service-record-details.png)
 
-### Wartungsdetails
+[Ersatzteile und Kosten](docs/screenshots/parts-management.png)
 
-![Wartungsdetails](docs/screenshots/service-record-details.png)
+[Swagger UI](docs/screenshots/swagger-ui.png)
 
-### Ersatzteilverwaltung
+## Technologien
 
-![Ersatzteilverwaltung](docs/screenshots/parts-management.png)
+- Java 17, Spring Boot 4.1.0, Spring MVC, Spring Data JPA, Jakarta Bean Validation, Maven
+- PostgreSQL 17, springdoc OpenAPI 3.1.0, Swagger UI
+- JavaScript, React 19.2.8, React Router 7.18.2, Vite 8.2.1, Node.js 24
+- JUnit, Mockito, Vitest 4.1.10, React Testing Library, ESLint
 
-### API-Dokumentation
+## Anwendungsarchitektur
 
-![Swagger UI](docs/screenshots/swagger-ui.png)
+React sendet Anfragen an die REST-API. Controller prüfen die Eingaben und leiten die Anfragen weiter. Die Services setzen die Wartungsregeln um. Spring Data JPA speichert die Entitäten in PostgreSQL. Die API liefert strukturierte Validierungs- und Fehlermeldungen.
 
-## Lokale Installation
+```mermaid
+flowchart LR
+    UI["React"] --> API["Spring Boot REST API"]
+    API --> SERVICE["Service Layer"]
+    SERVICE --> JPA["Spring Data JPA"]
+    JPA --> DB[("PostgreSQL")]
+    API --> OPENAPI["OpenAPI / Swagger UI"]
+```
 
-### Voraussetzungen
+## Wartungsablauf
 
-- Java 17
-- Node.js
-- PostgreSQL 17
-- Git
+Ein typischer Vorgang beginnt mit `RECEIVED`, durchläuft `IN_PROGRESS` oder `WAITING_FOR_PART` und erreicht `COMPLETED`. Der Abschluss setzt eine Diagnose und eine Reparaturmaßnahme voraus. Die erfasste Rückgabe setzt den Status auf `RETURNED`. Vorgang und Teile sind danach schreibgeschützt. Eine Wiedereröffnung mit Begründung setzt den Vorgang auf `COMPLETED` zurück.
 
-### Datenbank erstellen
+Das Gerät hat vor dem Abschluss den Status `UNDER_MAINTENANCE`, nach Abschluss oder Wiedereröffnung `REPAIRED` und nach der Rückgabe `ACTIVE`.
+
+## Datenbankmodell
+
+Inventar- und Seriennummer gehören zum Gerät. Der Vorgang erfasst Status und Reparaturdetails, die Übergabe erfasst Annahme und Rückgabe, und die Teile erfassen Anzahl und Stückkosten.
+
+```mermaid
+erDiagram
+    DEVICE ||--o{ SERVICE_RECORD : has
+    SERVICE_RECORD ||--|| HANDOVER : contains
+    SERVICE_RECORD ||--o{ SERVICE_PART : uses
+
+    DEVICE {
+        bigint id PK
+        varchar inventory_number UK
+        varchar serial_number UK
+        varchar type
+        varchar status
+        varchar brand
+        varchar model
+        varchar department
+        varchar location
+        varchar responsible_person
+        date purchase_date
+        varchar notes
+    }
+
+    SERVICE_RECORD {
+        bigint id PK
+        bigint device_id FK
+        varchar reported_problem
+        varchar diagnosis
+        varchar action_taken
+        varchar technician_name
+        varchar priority
+        varchar status
+        timestamp opened_at
+        timestamp completed_at
+        varchar notes
+    }
+
+    HANDOVER {
+        bigint id PK
+        bigint service_record_id FK
+        varchar delivered_by_first_name
+        varchar delivered_by_last_name
+        varchar phone_number
+        varchar department
+        timestamp delivery_date
+        varchar returned_to
+        timestamp return_date
+        varchar notes
+        varchar return_notes
+    }
+
+    SERVICE_PART {
+        bigint id PK
+        bigint service_record_id FK
+        varchar part_name
+        integer quantity
+        decimal unit_cost
+        varchar description
+        timestamp created_at
+    }
+```
+
+## Erste Schritte
+
+JDK 17, Node.js 24, PostgreSQL 17 und Git installieren. Das Repository klonen und die Datenbank mit einem PostgreSQL-Client anlegen.
+
+```bash
+git clone https://github.com/ersin-simsek/it-asset-maintenance-system.git
+cd it-asset-maintenance-system
+```
 
 ```sql
 CREATE DATABASE it_asset_management;
 ```
 
-### PostgreSQL-Passwort konfigurieren
-
-Windows PowerShell:
+Das lokale Backend verbindet sich als `postgres` mit `localhost:5432`. Im Backend-Terminal `DB_PASSWORD` auf das Passwort der lokalen Datenbank setzen. Den passenden Befehl im Stammverzeichnis des geklonten Repositorys ausführen.
 
 ```powershell
-$env:DB_PASSWORD="postgresql_passwort"
-```
-
-### Backend starten
-
-```powershell
+$env:DB_PASSWORD = "your_local_password"
 cd backend
 .\mvnw.cmd spring-boot:run
 ```
 
-Backend:
-
-```text
-http://localhost:8080
+```bash
+export DB_PASSWORD="your_local_password"
+cd backend
+chmod +x mvnw
+./mvnw spring-boot:run
 ```
 
-Swagger UI:
+Das Frontend in einem zweiten Terminal im Stammverzeichnis starten.
 
-```text
-http://localhost:8080/swagger-ui.html
-```
-
-### Frontend starten
-
-```powershell
+```bash
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
-Frontend:
+Das Frontend läuft unter `http://localhost:5173`, die API unter `http://localhost:8080`. Hibernate aktualisiert beim Start das lokale Datenbankschema.
 
-```text
-http://localhost:5173
-```
+## API-Dokumentation
 
-## Tests ausführen
+`http://localhost:8080/swagger-ui.html` öffnet die interaktive API-Dokumentation. Das OpenAPI-JSON liegt unter `http://localhost:8080/v3/api-docs`.
 
-Backend:
+### API-Endpunkte
 
-```powershell
-cd backend
-.\mvnw.cmd test
-```
+| Methode | Endpunkt |
+| --- | --- |
+| `GET, POST` | `/api/devices` |
+| `GET, PUT, DELETE` | `/api/devices/{id}` |
+| `GET, POST` | `/api/service-records` |
+| `GET, PUT` | `/api/service-records/{id}` |
+| `GET` | `/api/service-records/device/{deviceId}` |
+| `GET` | `/api/service-records/{id}/handover` |
+| `POST` | `/api/service-records/{id}/return` |
+| `POST` | `/api/service-records/{id}/reopen` |
+| `GET, POST` | `/api/service-records/{serviceRecordId}/parts` |
+| `PUT, DELETE` | `/api/service-records/{serviceRecordId}/parts/{servicePartId}` |
 
-Frontend:
+## Tests
 
-```powershell
-cd frontend
-npm test
-npm run lint
-npm run build
-```
+Der Quellcode enthält 18 JUnit-Backend-Tests und sechs Vitest-Komponententests. GitHub Actions führt beide Testsuiten, ESLint und den Produktionsbuild aus. [GitHub Actions](https://github.com/ersin-simsek/it-asset-maintenance-system/actions/workflows/ci.yml)
 
-## Geplante Erweiterungen
+Für Backend-Tests in `backend/` den Befehl `./mvnw test` (`.\mvnw.cmd test` unter Windows) ausführen. In `frontend/` zuerst `npm ci`, anschließend `npm test`, `npm run lint` oder `npm run build` ausführen.
 
-- Spring Security
-- JWT-Authentifizierung
-- Benutzerkonten
-- Rollen `ADMIN` und `TECHNICIAN`
-- Rollenbasierte Berechtigungen
-- Docker und Docker Compose
-- GitHub Actions
-- CI-Pipeline
-- Deployment
+## Projektstruktur
 
-## Autor
+- [`backend/`](backend/) · Spring-Boot-API, Servicelogik und Tests
+- [`frontend/`](frontend/) · React-Seiten, Komponenten, API-Client und Tests
+- [`docs/screenshots/`](docs/screenshots/) · Screenshots der Anwendung
 
-**Ersin Simsek**
-
-Informatikstudent mit internationaler Studienerfahrung an der Technischen Universität Rzeszów und praktischer Erfahrung in der IT-Wartung an der Universität Mersin.
-
-Eine ausführliche technische Dokumentation befindet sich in der [englischen README](README.md).
+[MIT-Lizenz](LICENSE)
