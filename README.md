@@ -2,141 +2,56 @@
 
 # IT Asset & Maintenance Management System
 
-A full-stack web application that digitises IT equipment intake, maintenance, repair and spare-parts tracking.
+While gaining practical experience in the IT department at Mersin University through an İŞKUR student programme, I noticed that equipment deliveries, maintenance and repairs were tracked using paper forms.
 
-## Project Background
+I wanted to make these processes easier to manage, so I decided to develop a web application. The application allows users to register equipment, track faults and repairs, view maintenance history and record replacement parts.
 
-While working in the IT department at Mersin University, I observed that equipment deliveries and repair operations were documented using paper forms.
+This is an independent portfolio project inspired by a real problem I observed. It is not an officially deployed university system.
 
-This project was inspired by the idea of digitising those processes. It brings equipment information, reported faults, repair records, maintenance history and spare-parts tracking together in a single web application.
+![Dashboard showing device and maintenance summary](docs/screenshots/dashboard.png)
 
-The project is an independent portfolio application inspired by a real workplace workflow.
+## What it does
 
-## Features
+- Register devices and search, filter and sort the inventory. Track condition, location, department and maintenance history.
+- Open a service record with delivery details, the reported fault and its priority, then record the diagnosis, work done, technician and return.
+- Keep a list of replacement parts with quantities and unit costs. The dashboard summarises devices, open work and recent activity.
+- The backend checks that inventory (and serial, when given) numbers are unique, prevents deleting a device that has history, and allows only one open record per device.
 
-- Register devices and search, filter and sort inventory. Track condition, location, assigned department and maintenance history.
-- Open a service record with delivery details, fault and priority. Record diagnosis, repair actions, technician and return details.
-- Track replacement parts, quantities, unit costs and totals. The dashboard shows device and service counts, priority and recent activity.
-- The backend validates unique inventory and supplied serial numbers, blocks deletion when maintenance history exists and prevents more than one open record per device.
+## Technologies
 
-## Screenshots
+Java 17 · Spring Boot 4.1.0 · React 19.2.8 · PostgreSQL 17 · Maven · Vite  
+Full dependency versions: [Testing and dependency versions](docs/testing.md)
 
-![Dashboard](docs/screenshots/dashboard.png)
+## Project structure
 
-[Device inventory](docs/screenshots/devices.png)
+- `backend/` — Spring Boot API, service logic and tests
+- `frontend/` — React pages, components, API client and tests
+- `docs/screenshots/` — application screenshots
 
-[Service records](docs/screenshots/service-records.png)
+## Technical documentation (English)
 
-[Service record details](docs/screenshots/service-record-details.png)
+- [Architecture, workflow and database model](docs/architecture.md)
+- [API documentation](docs/api.md)
+- [Testing](docs/testing.md)
 
-[Parts and costs](docs/screenshots/parts-management.png)
+More screenshots: [device inventory](docs/screenshots/devices.png) · [service records](docs/screenshots/service-records.png) · [service record details](docs/screenshots/service-record-details.png) · [parts and costs](docs/screenshots/parts-management.png) · [Swagger UI](docs/screenshots/swagger-ui.png)
 
-[Swagger UI](docs/screenshots/swagger-ui.png)
+## Running it locally
 
-## Technology Stack
-
-- Java 17, Spring Boot 4.1.0, Spring MVC, Spring Data JPA, Jakarta Bean Validation, Maven
-- PostgreSQL 17, springdoc OpenAPI 3.1.0, Swagger UI
-- JavaScript, React 19.2.8, React Router 7.18.2, Vite 8.2.1, Node.js 24
-- JUnit, Mockito, Vitest 4.1.10, React Testing Library, ESLint
-
-## Application Architecture
-
-React requests the REST API. Controllers validate input and map requests. Services apply maintenance rules, Spring Data JPA persists entities and PostgreSQL stores the records. The API uses structured validation and error responses.
-
-```mermaid
-flowchart LR
-    UI["React"] --> API["Spring Boot REST API"]
-    API --> SERVICE["Service Layer"]
-    SERVICE --> JPA["Spring Data JPA"]
-    JPA --> DB[("PostgreSQL")]
-    API --> OPENAPI["OpenAPI / Swagger UI"]
-```
-
-## Maintenance Workflow
-
-A typical case starts at `RECEIVED`, moves to `IN_PROGRESS` or `WAITING_FOR_PART`, then reaches `COMPLETED`. Completion requires a diagnosis and repair action. Record the handover to mark it `RETURNED`. Returned records and their parts are read-only until an explicit reopen with a reason, which restores `COMPLETED`.
-
-The device is `UNDER_MAINTENANCE` when a record is open prior to completion, `REPAIRED` after completion or reopening, and `ACTIVE` after return.
-
-## Database Model
-
-Inventory and serial numbers are identified on the device. Service records hold status and repair details, handover holds delivery and return details, and service parts hold quantity and unit cost.
-
-```mermaid
-erDiagram
-    DEVICE ||--o{ SERVICE_RECORD : has
-    SERVICE_RECORD ||--|| HANDOVER : contains
-    SERVICE_RECORD ||--o{ SERVICE_PART : uses
-
-    DEVICE {
-        bigint id PK
-        varchar inventory_number UK
-        varchar serial_number UK
-        varchar type
-        varchar status
-        varchar brand
-        varchar model
-        varchar department
-        varchar location
-        varchar responsible_person
-        date purchase_date
-        varchar notes
-    }
-
-    SERVICE_RECORD {
-        bigint id PK
-        bigint device_id FK
-        varchar reported_problem
-        varchar diagnosis
-        varchar action_taken
-        varchar technician_name
-        varchar priority
-        varchar status
-        timestamp opened_at
-        timestamp completed_at
-        varchar notes
-    }
-
-    HANDOVER {
-        bigint id PK
-        bigint service_record_id FK
-        varchar delivered_by_first_name
-        varchar delivered_by_last_name
-        varchar phone_number
-        varchar department
-        timestamp delivery_date
-        varchar returned_to
-        timestamp return_date
-        varchar notes
-        varchar return_notes
-    }
-
-    SERVICE_PART {
-        bigint id PK
-        bigint service_record_id FK
-        varchar part_name
-        integer quantity
-        decimal unit_cost
-        varchar description
-        timestamp created_at
-    }
-```
-
-## Getting Started
-
-Install JDK 17, Node.js 24, PostgreSQL 17 and Git. Clone the repository and create the database with a PostgreSQL client.
+You need JDK 17, Node.js 24, PostgreSQL 17 and Git.
 
 ```bash
 git clone https://github.com/ersin-simsek/it-asset-maintenance-system.git
 cd it-asset-maintenance-system
 ```
 
+Create the database, for example with a PostgreSQL client:
+
 ```sql
 CREATE DATABASE it_asset_management;
 ```
 
-The local backend connects as `postgres` on `localhost:5432`. Set the `DB_PASSWORD` environment variable in the backend terminal to the password for your local database. Use one of the following commands from the root of the cloned repository.
+The local backend connects as `postgres` on `localhost:5432`. Set `DB_PASSWORD` in the backend terminal to your local database password, then start the backend:
 
 ```powershell
 $env:DB_PASSWORD = "your_local_password"
@@ -151,7 +66,7 @@ chmod +x mvnw
 ./mvnw spring-boot:run
 ```
 
-Start the frontend in a second terminal from the repository root.
+In a second terminal, start the frontend:
 
 ```bash
 cd frontend
@@ -159,37 +74,6 @@ npm ci
 npm run dev
 ```
 
-The frontend starts at `http://localhost:5173` and the API at `http://localhost:8080`. Hibernate updates the local database schema at startup.
-
-## API Documentation
-
-Open `http://localhost:8080/swagger-ui.html` for the interactive API and `http://localhost:8080/v3/api-docs` for the OpenAPI JSON.
-
-### API Endpoints
-
-| Method | Endpoint |
-| --- | --- |
-| `GET, POST` | `/api/devices` |
-| `GET, PUT, DELETE` | `/api/devices/{id}` |
-| `GET, POST` | `/api/service-records` |
-| `GET, PUT` | `/api/service-records/{id}` |
-| `GET` | `/api/service-records/device/{deviceId}` |
-| `GET` | `/api/service-records/{id}/handover` |
-| `POST` | `/api/service-records/{id}/return` |
-| `POST` | `/api/service-records/{id}/reopen` |
-| `GET, POST` | `/api/service-records/{serviceRecordId}/parts` |
-| `PUT, DELETE` | `/api/service-records/{serviceRecordId}/parts/{servicePartId}` |
-
-## Testing
-
-The source contains 18 JUnit backend tests and six Vitest component tests. GitHub Actions runs both suites, ESLint and a production build. [GitHub Actions](https://github.com/ersin-simsek/it-asset-maintenance-system/actions/workflows/ci.yml)
-
-From the repository root, run the backend tests with `./mvnw test` in `backend/` (`.\mvnw.cmd test` on Windows). In `frontend/`, run `npm ci`, then `npm test`, `npm run lint` or `npm run build`.
-
-## Project Structure
-
-- [`backend/`](backend/) · Spring Boot API, service logic and tests
-- [`frontend/`](frontend/) · React pages, components, API client and tests
-- [`docs/screenshots/`](docs/screenshots/) · Application screenshots
+The frontend runs at `http://localhost:5173` and the API at `http://localhost:8080`. Hibernate updates the local database schema at startup. For the API pages and test commands, see [API documentation](docs/api.md) and [Testing](docs/testing.md).
 
 [MIT license](LICENSE)
