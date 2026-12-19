@@ -2,6 +2,8 @@
 
 # IT Asset & Maintenance Management System
 
+**[Try the live demo](https://ersin-simsek.github.io/it-asset-maintenance-system/)** · Explore devices, create a repair and add parts. This React demo uses sample data in memory. Refresh to reset. Run Docker Compose below to try the authenticated Spring Boot API and PostgreSQL.
+
 While gaining practical experience in the IT department at Mersin University through an İŞKUR student programme, I noticed that equipment deliveries, maintenance and repairs were tracked using paper forms.
 
 I wanted to make these processes easier to manage, so I decided to develop a web application. The application allows users to register equipment, track faults and repairs, view maintenance history and record replacement parts.

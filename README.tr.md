@@ -2,6 +2,8 @@
 
 # IT Asset & Maintenance Management System
 
+**[Canlı demoyu dene](https://ersin-simsek.github.io/it-asset-maintenance-system/)** · Cihazları inceleyin, bakım kaydı oluşturun ve parça ekleyin. Bu React demosu örnek verileri bellekte tutar. Yenileyince değişiklikler sıfırlanır. Giriş sistemi, Spring Boot API ve PostgreSQL için aşağıdaki Docker Compose adımlarını kullanın.
+
 Mersin Üniversitesi'nin bilgi işlem biriminde İŞKUR programı kapsamında görev aldığım dönemde, cihaz teslimi, bakım ve onarım işlemlerinin kâğıt tutanaklarla takip edildiğini gözlemledim.
 
 Bu işlemlerin bilgisayar üzerinden daha kolay takip edilebilmesi için bir web uygulaması geliştirmeye karar verdim. Uygulama sayesinde cihazlar kaydedilebiliyor, arıza ve onarım süreçleri takip edilebiliyor, geçmiş bakım kayıtları ve kullanılan yedek parçalar görüntülenebiliyor.
