@@ -1,6 +1,10 @@
 const API_BASE_URL = "/api";
 
 async function request(endpoint, options = {}) {
+    if (import.meta.env.MODE === "demo") {
+        const { demoRequest } = await import("./demo");
+        return demoRequest(endpoint, options);
+    }
     const headers = { "Content-Type": "application/json", ...options.headers };
     if (options.method && options.method !== "GET") {
         const csrf = await request("/csrf");

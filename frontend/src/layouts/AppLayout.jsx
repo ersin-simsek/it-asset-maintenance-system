@@ -6,6 +6,8 @@ import {
     LogOut,
 } from "lucide-react";
 
+const demo = import.meta.env.MODE === "demo";
+
 function AppLayout() {
     const navigation = [
         { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -48,15 +50,15 @@ function AppLayout() {
 
                 <div className="sidebar-footer">
                     <LogOut size={18} />
-                    <a href="/logout" style={{ color: "inherit" }}>Sign out</a>
+                    <a href={demo ? "./" : "/logout"} style={{ color: "inherit" }}>{demo ? "Reset demo" : "Sign out"}</a>
                 </div>
             </aside>
 
             <main className="main-content">
                 <header className="topbar">
                     <div>
-                        <span className="topbar-label">Mersin University</span>
-                        <strong>IT Department</strong>
+                        <span className="topbar-label">{demo ? "Interactive demo · Sample data" : "Mersin University"}</span>
+                        <strong>{demo ? "Refresh to reset changes" : "IT Department"}</strong>
                     </div>
 
                     <div className="user-avatar">ES</div>

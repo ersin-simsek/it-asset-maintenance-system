@@ -1,13 +1,15 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, HashRouter, Navigate, Route, Routes } from "react-router-dom";
 import AppLayout from "./layouts/AppLayout";
 import DashboardPage from "./pages/DashboardPage";
 import DevicesPage from "./pages/DevicesPage";
 import ServiceRecordsPage from "./pages/ServiceRecordsPage";
 import "./App.css";
 
+const Router = import.meta.env.MODE === "demo" ? HashRouter : BrowserRouter;
+
 function App() {
   return (
-      <BrowserRouter>
+      <Router>
         <Routes>
           <Route element={<AppLayout />}>
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
@@ -16,7 +18,7 @@ function App() {
             <Route path="/service-records" element={<ServiceRecordsPage />} />
           </Route>
         </Routes>
-      </BrowserRouter>
+      </Router>
   );
 }
 
