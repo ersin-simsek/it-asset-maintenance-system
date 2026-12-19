@@ -216,6 +216,13 @@ public class MaintenanceService {
 
         Handover handover = getHandover(serviceRecordId);
 
+        if (serviceRecordRepository.existsByDeviceIdAndStatusNot(
+                serviceRecord.getDevice().getId(), MaintenanceStatus.RETURNED)) {
+            throw new InvalidMaintenanceOperationException(
+                    "Device already has an open service record"
+            );
+        }
+
         String reopenEntry =
                 "[REOPENED " + LocalDateTime.now() + "] "
                         + request.reason().trim();

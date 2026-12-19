@@ -1,5 +1,6 @@
 package com.ersinsimsek.itassetmanagement.exception;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -12,6 +13,16 @@ import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public Map<String, Object> handleConflict(DataIntegrityViolationException exception) {
+        String detail = exception.getMostSpecificCause().getMessage();
+        return createErrorResponse(HttpStatus.CONFLICT,
+                detail != null && detail.contains("uq_one_open_record_per_device")
+                        ? "Device already has an open service record"
+                        : "The change conflicts with existing data.");
+    }
 
     @ExceptionHandler(DeviceNotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)

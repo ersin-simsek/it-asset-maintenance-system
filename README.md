@@ -36,6 +36,16 @@ Full dependency versions: [Testing and dependency versions](docs/testing.md)
 
 More screenshots: [device inventory](docs/screenshots/devices.png) · [service records](docs/screenshots/service-records.png) · [service record details](docs/screenshots/service-record-details.png) · [parts and costs](docs/screenshots/parts-management.png) · [Swagger UI](docs/screenshots/swagger-ui.png)
 
+## Docker Compose
+
+Copy `.env.example` to `.env` in the repository root and set three different passwords. Run the command below and open http://localhost:8080. Sign in as `viewer` for read access or `editor` to make changes. For manual setup, export the same three variables in the backend terminal.
+
+```bash
+docker compose up --build
+```
+
+[Existing databases and login checks](docs/access.md)
+
 ## Running it locally
 
 You need JDK 17, Node.js 24, PostgreSQL 17 and Git.
