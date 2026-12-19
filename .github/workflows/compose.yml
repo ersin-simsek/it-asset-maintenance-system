@@ -1,0 +1,31 @@
+name: Compose smoke test
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and check the local login page and frontend
+        shell: bash
+        run: |
+          set -euo pipefail
+          export DB_PASSWORD="$(openssl rand -hex 24)"
+          export EDITOR_PASSWORD="$(openssl rand -hex 24)"
+          export VIEWER_PASSWORD="$(openssl rand -hex 24)"
+          trap 'docker compose down -v' EXIT
+          docker compose up --build -d
+          base=http://127.0.0.1:8080
+          curl --retry 45 --retry-delay 2 --retry-all-errors -fsS -c cookies "$base/login" -o login.html
+          csrf=$(sed -n 's/.*name="_csrf"[^>]*value="\([^"]*\)".*/\1/p' login.html)
+          test -n "$csrf"
+          curl -fsS -b cookies -c cookies --data-urlencode "username=viewer" \
+            --data-urlencode "password=$VIEWER_PASSWORD" --data-urlencode "_csrf=$csrf" "$base/login"
+          curl -fsS -b cookies "$base/dashboard" | grep 'id="root"'
+          curl -fsS -b cookies "$base/api/devices" | jq -e 'type == "array"'
