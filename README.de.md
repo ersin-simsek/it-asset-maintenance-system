@@ -2,6 +2,8 @@
 
 # IT Asset & Maintenance Management System
 
+**[Live-Demo öffnen](https://ersin-simsek.github.io/it-asset-maintenance-system/)** · Geräte ansehen, Reparaturen erfassen und Ersatzteile hinzufügen. Die React-Demo verwendet Beispieldaten im Arbeitsspeicher. Beim Neuladen werden Änderungen zurückgesetzt. Für Anmeldung, Spring Boot und PostgreSQL siehe Docker Compose weiter unten.
+
 Während meiner praktischen Tätigkeit in der IT-Abteilung der Universität Mersin im Rahmen eines İŞKUR-Studentenprogramms habe ich beobachtet, dass Geräteübergaben, Wartungen und Reparaturen mit Papierformularen dokumentiert wurden.
 
 Ich wollte diese Abläufe einfacher gestalten und habe deshalb eine Webanwendung entwickelt. Mit der Anwendung können Geräte erfasst, Störungen und Reparaturen verfolgt sowie Wartungsverläufe und verwendete Ersatzteile eingesehen werden.
