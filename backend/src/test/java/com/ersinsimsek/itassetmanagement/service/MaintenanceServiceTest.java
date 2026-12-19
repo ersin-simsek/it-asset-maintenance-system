@@ -335,6 +335,23 @@ class MaintenanceServiceTest {
         verify(handoverRepository, never())
                 .save(any(Handover.class));
     }
+
+    @Test
+    void cannotReopenWhileAnotherRecordIsOpen() {
+        Device device = mock(Device.class);
+        when(device.getId()).thenReturn(7L);
+        ServiceRecord record = createServiceRecord(device, MaintenanceStatus.RETURNED);
+        when(serviceRecordRepository.findById(1L)).thenReturn(Optional.of(record));
+        when(handoverRepository.findByServiceRecordId(1L)).thenReturn(Optional.of(new Handover()));
+        when(serviceRecordRepository.existsByDeviceIdAndStatusNot(7L, MaintenanceStatus.RETURNED))
+                .thenReturn(true);
+
+        assertThrows(InvalidMaintenanceOperationException.class, () ->
+                maintenanceService.reopenServiceRecord(1L, new ReopenServiceRecordRequest("Wrong return")));
+        assertEquals(MaintenanceStatus.RETURNED, record.getStatus());
+        verify(handoverRepository, never()).save(any(Handover.class));
+    }
+
     private Device createDevice(DeviceStatus status) {
         Device device = new Device();
         device.setStatus(status);

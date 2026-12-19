@@ -5,9 +5,9 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
-      "/api": {
+      "^/(api|login|logout)(/|\\?|$)": {
         target: "http://localhost:8080",
-        changeOrigin: true,
+        changeOrigin: false,
       },
     },
   },

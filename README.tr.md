@@ -36,6 +36,16 @@ Sürümlerin tamamı: [Testler ve bağımlılık sürümleri](docs/testing.md)
 
 Diğer ekran görüntüleri: [cihaz envanteri](docs/screenshots/devices.png) · [servis kayıtları](docs/screenshots/service-records.png) · [servis kaydı ayrıntıları](docs/screenshots/service-record-details.png) · [yedek parçalar ve maliyet](docs/screenshots/parts-management.png) · [Swagger UI](docs/screenshots/swagger-ui.png)
 
+## Docker Compose
+
+Ana dizinde `.env.example` dosyasını `.env` adıyla kopyalayıp üç farklı parola belirleyin. Aşağıdaki komutu çalıştırıp http://localhost:8080 adresini açın. Görüntülemek için `viewer`, değişiklik yapmak için `editor` hesabıyla giriş yapın. Elle kurulumda aynı üç değişkeni arka uç terminalinde tanımlayın.
+
+```bash
+docker compose up --build
+```
+
+[Mevcut veritabanları ve giriş kontrolleri](docs/access.md)
+
 ## Yerelde çalıştırma
 
 JDK 17, Node.js 24, PostgreSQL 17 ve Git gereklidir.

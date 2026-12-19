@@ -1,14 +1,24 @@
 const API_BASE_URL = "/api";
 
 async function request(endpoint, options = {}) {
+    const headers = { "Content-Type": "application/json", ...options.headers };
+    if (options.method && options.method !== "GET") {
+        const csrf = await request("/csrf");
+        headers[csrf.headerName] = csrf.token;
+    }
+
     const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-        headers: {
-            "Content-Type": "application/json",
-            ...options.headers,
-        },
         ...options,
+        headers,
     });
 
+    if (response.redirected && new URL(response.url).pathname === "/login") {
+        window.location.assign("/login");
+        throw new Error("Sign in to continue.");
+    }
+    if (response.status === 403) {
+        throw new Error("Change denied. Check your account permissions or sign in again.");
+    }
     if (!response.ok) {
         const errorData = await response.json().catch(() => ({
             message: "An unexpected error occurred.",

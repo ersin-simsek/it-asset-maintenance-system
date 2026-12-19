@@ -3,7 +3,7 @@ import {
     LayoutDashboard,
     MonitorCog,
     Wrench,
-    Settings,
+    LogOut,
 } from "lucide-react";
 
 function AppLayout() {
@@ -47,8 +47,8 @@ function AppLayout() {
                 </nav>
 
                 <div className="sidebar-footer">
-                    <Settings size={18} />
-                    <span>System Settings</span>
+                    <LogOut size={18} />
+                    <a href="/logout" style={{ color: "inherit" }}>Sign out</a>
                 </div>
             </aside>
 

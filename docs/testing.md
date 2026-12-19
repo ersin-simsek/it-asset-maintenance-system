@@ -5,7 +5,7 @@ Technical documentation in English. The main project documentation is available 
 
 ## Tests
 
-The source contains 18 JUnit backend tests and six Vitest component tests. GitHub Actions
+The source contains JUnit backend tests and Vitest component tests. GitHub Actions
 runs both suites, ESLint and a production build:
 [GitHub Actions](https://github.com/ersin-simsek/it-asset-maintenance-system/actions/workflows/ci.yml)
 

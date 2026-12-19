@@ -36,6 +36,16 @@ Alle Versionsangaben: [Tests und Abhängigkeitsversionen](docs/testing.md)
 
 Weitere Screenshots: [Geräteinventar](docs/screenshots/devices.png) · [Servicevorgänge](docs/screenshots/service-records.png) · [Details eines Vorgangs](docs/screenshots/service-record-details.png) · [Ersatzteile und Kosten](docs/screenshots/parts-management.png) · [Swagger UI](docs/screenshots/swagger-ui.png)
 
+## Docker Compose
+
+Kopiere `.env.example` im Stammverzeichnis nach `.env` und setze drei unterschiedliche Passwörter. Starte den folgenden Befehl und öffne http://localhost:8080. Melde dich als `viewer` zum Lesen oder als `editor` zum Bearbeiten an. Setze bei manueller Installation alle drei Variablen im Backend-Terminal.
+
+```bash
+docker compose up --build
+```
+
+[Bestehende Datenbanken und Anmeldetests](docs/access.md)
+
 ## Lokal starten
 
 Benötigt werden JDK 17, Node.js 24, PostgreSQL 17 und Git.
